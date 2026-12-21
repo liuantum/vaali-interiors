@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaali Interiors</title>
+<meta name="claude:search" content="Website for Vaali Interiors, an interior design and turnkey studio, with an instant quotation calculator, project portfolio, services, process and enquiry form. Warm cream and espresso design with serif headlines, arched room illustrations, cutout furniture and soft abstract shapes. Includes a private admin area to edit projects, site content, prices, enquiries and contacts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="adminBanner" class="banner" hidden>You're signed in as the site admin. <a href="#admin">Open admin</a></div>
+
+<div id="site">
+<header class="nav" id="nav">
+  <div class="wrap">
+    <nav class="links" id="links" aria-label="Main">
+      <a href="#about">Studio</a><a href="#services">Services</a><a href="#projects">Projects</a><a href="#process">Process</a><a href="#contact">Contact</a>
+    </nav>
+    <a class="logo" href="#top" id="logo" aria-label="Vaali Interiors home"><span>VAALI</span></a>
+    <div class="cta">
+      <a class="btn sm ghost hide-sm" href="#contact">Book a visit</a>
+      <a class="btn sm" href="#quote">Instant quote</a>
+      <button class="round burger" id="burger" aria-label="Menu" aria-expanded="false"><svg width="18" height="12" viewBox="0 0 18 12"><path d="M0 1h18M0 6h18M0 11h18" stroke="currentColor" stroke-width="1.6"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="rv">
+      <div class="label" id="tagline">Interior design &amp; turnkey studio</div>
+      <h1 id="heroTitle">Spaces that feel<br><em>unmistakably yours.</em></h1>
+      <p class="lead" id="heroText"></p>
+      <div class="actions">
+        <a class="btn" href="#quote">Get an instant quote <span class="dot">→</span></a>
+        <a class="btn ghost" href="#projects">See our work</a>
+      </div>
+      <div class="chips" id="heroChips"></div>
+    </div>
+    <div class="stage rv" id="stage" aria-hidden="true"></div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="track" id="marquee"></div></div>
+
+<section class="band about" id="about">
+  <div class="wrap">
+    <div class="collage rv" id="collage" aria-hidden="true"></div>
+    <div class="rv">
+      <div class="label">About the studio</div>
+      <h2 id="aboutTitle"></h2>
+      <p class="big" id="aboutText" style="margin-top:26px"></p>
+      <p class="muted" id="aboutText2"></p>
+      <a class="textlink" href="#process">How we work <span>→</span></a>
+      <div class="stats" id="stats" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="services">
+  <div class="wrap">
+    <div class="head rv"><div><div class="label">Services</div><h2>Everything a space needs, <em>in one studio</em></h2></div><p>Pick a service to see a starting estimate in the quote calculator.</p></div>
+    <div class="svc rv" id="svc"></div>
+  </div>
+</section>
+
+<section class="band" id="projects">
+  <div class="wrap">
+    <div class="head rv"><div><div class="label">Selected projects</div><h2>Rooms we've <em>shaped</em></h2></div><div class="filters" id="filters" role="group" aria-label="Filter projects"></div></div>
+    <div class="pgrid" id="pgrid"></div>
+    <p class="fine" id="pnote" hidden>Sample projects are shown until the studio adds its own.</p>
+  </div>
+</section>
+
+<section class="band alt quote" id="quote">
+  <div class="wrap">
+    <div class="head rv"><div><div class="label">Instant quotation</div><h2>Know your budget <em>in two minutes</em></h2></div><p>Choose your space, rooms and finish. The estimate updates as you go, and you can save it so our team calls you back.</p></div>
+    <div class="qgrid">
+      <div class="qform" id="qform"></div>
+      <aside class="qres dark" id="qres" aria-live="polite">
+        <div class="deco" aria-hidden="true"></div>
+        <div class="label" style="color:#B6A999">Your estimate</div>
+        <div class="total" id="qTotal">₹0</div>
+        <div class="sub" id="qSub"></div>
+        <div class="bars" id="qBars"></div>
+        <div class="facts" id="qFacts"></div>
+        <form id="qSave" novalidate>
+          <div class="two">
+            <div class="field"><label for="qName">Your name</label><input id="qName" name="name" autocomplete="name" required></div>
+            <div class="field"><label for="qPhone">Phone</label><input id="qPhone" name="tel" type="tel" autocomplete="tel" inputmode="tel" required></div>
+          </div>
+          <div class="two">
+            <div class="field"><label for="qEmail">Email (optional)</label><input id="qEmail" name="email" type="email" autocomplete="email"></div>
+            <div class="field"><label for="qCity">City / area</label><input id="qCity" name="city" autocomplete="address-level2"></div>
+          </div>
+          <button class="btn brass" style="width:100%" type="submit">Save my quote &amp; request a call</button>
+          <div class="formnote" id="qNote" role="status"></div>
+        </form>
+        <p class="fine" id="qFine"></p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="process">
+  <div class="wrap">
+    <div class="head rv"><div><div class="label">How it works</div><h2>From first call <em>to keys in hand</em></h2></div></div>
+    <ol class="steps rv" id="steps"></ol>
+  </div>
+</section>
+
+<section class="band alt" id="materials">
+  <div class="wrap">
+    <div class="head rv"><div><div class="label">Materials &amp; finishes</div><h2>Chosen to be <em>touched every day</em></h2></div><p>We source samples for every project so you can see and feel each finish before it's made.</p></div>
+    <div class="mats rv" id="mats"></div>
+  </div>
+</section>
+
+<section class="band" id="reviews" hidden>
+  <div class="wrap">
+    <div class="head rv"><div><div class="label">Client words</div><h2>Homes that <em>feel right</em></h2></div></div>
+    <div class="quotes" id="quotes"></div>
+  </div>
+</section>
+
+<section class="band alt contact" id="contact">
+  <div class="wrap">
+    <div class="rv">
+      <div class="label">Contact</div>
+      <h2>Tell us about <em>your space</em></h2>
+      <div class="cinfo" id="cinfo"></div>
+      <a class="btn" id="waBtn" href="#">Chat on WhatsApp</a>
+    </div>
+    <form class="cform rv" id="cform" novalidate>
+      <h3 style="margin-bottom:18px">Send an enquiry</h3>
+      <div class="two">
+        <div class="field"><label for="cName">Name</label><input id="cName" autocomplete="name" required></div>
+        <div class="field"><label for="cPhone">Phone</label><input id="cPhone" type="tel" autocomplete="tel" inputmode="tel" required></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="cEmail">Email</label><input id="cEmail" type="email" autocomplete="email"></div>
+        <div class="field"><label for="cCity">City / area</label><input id="cCity" autocomplete="address-level2"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="cType">Project type</label><select id="cType"><option>Full home</option><option>Modular kitchen</option><option>Wardrobes</option><option>Bedroom or living room</option><option>Office or commercial</option><option>Design consultation</option></select></div>
+        <div class="field"><label for="cBudget">Budget</label><select id="cBudget"><option>Not sure yet</option><option>Under ₹5 L</option><option>₹5 L to ₹10 L</option><option>₹10 L to ₹20 L</option><option>₹20 L to ₹40 L</option><option>Above ₹40 L</option></select></div>
+      </div>
+      <div class="field"><label for="cMsg">Message</label><textarea id="cMsg" placeholder="Size of the space, rooms, timeline, anything you'd like us to know"></textarea></div>
+      <button class="btn" type="submit">Send enquiry</button>
+      <div class="formnote" id="cNote" role="status"></div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="dark">
+  <div class="wrap">
+    <h2 class="big" id="footTitle"></h2>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn light" href="#quote">Get an instant quote</a><a class="btn ghost" style="color:var(--cream);border-color:#5A4C40" href="#contact">Book a site visit</a></div>
+    <div class="fcols" id="fcols"></div>
+    <div class="wordmark" id="wordmark" aria-hidden="true">VAALI</div>
+    <div class="legal"><span id="copy"></span><span><a href="#admin" id="adminLink" hidden>Admin</a></span></div>
+  </div>
+</footer>
+</div>
+
+<div id="admin" hidden></div>
+
+<dialog id="pmodal" aria-label="Project details"></dialog>
+<div class="mbar" id="mbar"><div><small style="opacity:.7;font-size:12px;display:block">Estimate</small><b id="mTotal">₹0</b></div><a class="btn brass sm" href="#qres">Save quote</a></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="art.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
