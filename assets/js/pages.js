@@ -43,7 +43,7 @@ function home() {
       <div class="layer frame arch" data-depth=".45">${img(h.heroImage, '', false)}</div>
       <img class="layer cut cut-plant float b" data-depth="1.1" src="${CUT.plant}" alt="">
       <img class="layer cut cut-main" data-depth="1.4" src="${esc(safeUrl(h.heroCutout) || CUT.chair)}" alt="">
-      <div class="layer card glass float" data-depth=".9"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="var(--ink)"/><path d="M13 21l5 5 9-11" stroke="#fff" stroke-width="2.4" fill="none"/></svg><div><b>${esc(h.cardValue)}</b><span class="muted">${esc(h.cardLabel)}</span></div></div>
+      <div class="layer card glass float" data-depth=".9"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="var(--solid)"/><path d="M13 21l5 5 9-11" stroke="var(--on-solid)" stroke-width="2.4" fill="none"/></svg><div><b>${esc(h.cardValue)}</b><span class="muted">${esc(h.cardLabel)}</span></div></div>
     </div></div></section>
   <div class="marquee" aria-hidden="true"><div class="track">${(() => { const it = (P('services').items || []).map(s => `<span>${esc(s.name)}</span>`).join(''); return it + it; })()}</div></div>
   <section class="band"><div class="wrap split">

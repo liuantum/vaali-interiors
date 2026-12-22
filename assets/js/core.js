@@ -219,7 +219,7 @@ function renderChrome() {
   const logo = safeUrl(c.logo) ? `<img src="${esc(c.logo)}" alt="${esc(bn())}">` : `<span>${esc(c.brand || 'VAALI')}</span><small>${esc(c.brandSub || '')}</small>`;
   $('nav').innerHTML = `<div class="wrap"><a class="logo" href="/" aria-label="${esc(bn())} home">${logo}</a>
     <nav class="links" id="links" aria-label="Main">${PAGES.map(([h, l]) => `<a href="${h}" ${h === cur ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
-    <div class="cta"><a class="btn sm ghost hide-sm" href="/contact">Book a visit</a><a class="btn sm" href="/quote">Instant quote</a>
+    <div class="cta">${themeBtn()}<a class="btn sm ghost hide-sm" href="/contact">Book a visit</a><a class="btn sm hide-xs" href="/quote">Instant quote</a>
     <button class="round burger" id="burger" aria-label="Menu" aria-expanded="false"><svg width="18" height="12" viewBox="0 0 18 12"><path d="M0 1h18M0 6h18M0 11h18" stroke="currentColor" stroke-width="1.6"/></svg></button></div></div>`;
   $('burger').onclick = () => { const l = $('links'), o = !l.classList.contains('open'); l.classList.toggle('open', o); $('burger').setAttribute('aria-expanded', o); };
   const tel = digits(c.phone);
@@ -236,11 +236,47 @@ function renderChrome() {
     <div class="wordmark" aria-hidden="true">${esc(c.brand || 'VAALI')}</div>
     <div class="legal"><span>© ${new Date().getFullYear()} ${esc(bn())}. All rights reserved.</span><span>Photos: Unsplash · <a href="/admin">Admin</a></span></div></div>`;
   const wa = waLink(`Hi ${bn()}, I'd like to talk about my space.`);
+  bottomNav(c, tel, wa, page);
   const w = $('wa');
   if (w) { w.hidden = !wa; if (wa) w.href = wa; }
   const t = document.body.dataset.title;
   document.title = (t ? t + ' · ' : '') + bn();
   document.querySelector('meta[name=description]')?.setAttribute('content', c.seoDescription || '');
+}
+/* ---------- theme ---------- */
+const getTheme = () => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('vaali-theme', t); } catch {}
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', t === 'dark' ? '#121010' : '#FAF6F0');
+  document.querySelectorAll('.theme').forEach(b => b.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'));
+}
+const SUN = '<svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+const MOON = '<svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+const themeBtn = () => `<button class="round theme" type="button" aria-label="${getTheme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}">${SUN}${MOON}</button>`;
+document.addEventListener('click', e => { if (e.target.closest('.theme')) setTheme(getTheme() === 'dark' ? 'light' : 'dark'); });
+setTheme(getTheme());
+
+/* ---------- phone bottom bar ---------- */
+const IC = {
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg>',
+  call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 3.5h3.2l1.6 4.2-2.1 1.4a11 11 0 0 0 5.2 5.2l1.4-2.1 4.2 1.6V17a3 3 0 0 1-3 3A15.5 15.5 0 0 1 2 6.5a3 3 0 0 1 3-3z"/></svg>',
+  quote: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M8.5 11.5h2M13.5 11.5h2M8.5 15.5h2M13.5 15.5h2"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg>'
+};
+function bottomNav(c, tel, wa, page) {
+  let b = $('bnav');
+  if (!b) { b = document.createElement('nav'); b.id = 'bnav'; b.className = 'bnav'; b.setAttribute('aria-label', 'Quick actions'); document.body.append(b); }
+  const map = safeUrl(c.mapLink) || (c.address ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.address) : '/contact');
+  const ext = h => /^https:/.test(h) ? 'target="_blank" rel="noopener"' : '';
+  const telH = tel ? 'tel:+' + (tel.length === 10 ? '91' + tel : tel) : '/contact';
+  const cur = p => page === p || (p === 'projects' && page === 'project') ? 'aria-current="page"' : '';
+  b.innerHTML = `<a href="${esc(map)}" ${ext(map)}>${IC.pin}<span>Location</span></a>
+    <a href="${esc(telH)}">${IC.call}<span>Call</span></a>
+    <a class="q" href="/quote" ${cur('quote')}><span class="ic">${IC.quote}</span><span>Quote</span></a>
+    <a class="wa-i" href="${esc(wa || '/contact')}" ${ext(wa)}>${IC.wa}<span>WhatsApp</span></a>
+    <a href="/projects" ${cur('projects')}>${IC.grid}<span>Projects</span></a>`;
 }
 const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -288,5 +324,5 @@ function closeLb() { $('lb')?.classList.remove('open'); }
 
 addEventListener('scroll', () => $('nav')?.classList.toggle('scrolled', scrollY > 12), {passive: true});
 
-window.V = {U, IMG, CUT, DEF_CONTENT, DEF_PRICING, SAMPLE_PROJECTS, SAMPLE_GALLERY, S, api, load, onData, saveLead, calcQuote, esc, safeUrl, inr, lakh, digits, tc, mergeDeep, fmtDate, newId, $, bn, waLink, renderChrome, reveal, tilt, parallax, toast, lightbox, slug, byOrder};
+window.V = {setTheme, getTheme, themeBtn, U, IMG, CUT, DEF_CONTENT, DEF_PRICING, SAMPLE_PROJECTS, SAMPLE_GALLERY, S, api, load, onData, saveLead, calcQuote, esc, safeUrl, inr, lakh, digits, tc, mergeDeep, fmtDate, newId, $, bn, waLink, renderChrome, reveal, tilt, parallax, toast, lightbox, slug, byOrder};
 }

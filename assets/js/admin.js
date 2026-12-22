@@ -142,7 +142,7 @@ function shell(inner) {
   const nl = newLeads();
   $('app').innerHTML = `<aside class="side"><a class="alogo" href="/" target="_blank" rel="noopener"><b>${esc(C.brand || 'VAALI')}</b><small>Admin</small></a>
     <nav>${TABS.map(([k, l]) => `<button data-tab="${k}" aria-current="${A.tab === k}">${l}${k === 'leads' && nl ? `<span class="pill">${nl}</span>` : ''}</button>`).join('')}</nav>
-    <div class="sidefoot"><a href="/" target="_blank" rel="noopener">View website ↗</a><button id="logout">Sign out</button></div></aside>
+    <div class="sidefoot"><div class="themerow"><span>Theme</span>${V.themeBtn()}</div><a href="/" target="_blank" rel="noopener">View website ↗</a><button id="logout">Sign out</button></div></aside>
     <section class="mainp" id="mainp">${inner}</section><div class="savebar" id="savebar" hidden></div>`;
   saveBar();
 }
@@ -165,7 +165,7 @@ function warnUnsaved() { return (dirty.content || dirty.pricing || dirty.gallery
 function loginView() {
   const m = A.me || {};
   document.body.classList.add('lg');
-  $('app').innerHTML = `<div class="login"><div class="lcard"><img class="lcut" src="${CUT.chair}" alt=""><div class="alogo"><b>${esc(C?.brand || 'VAALI')}</b><small>Admin</small></div>
+  $('app').innerHTML = `<div class="login"><div class="ltheme">${V.themeBtn()}</div><div class="lcard"><img class="lcut" src="${CUT.chair}" alt=""><div class="alogo"><b>${esc(C?.brand || 'VAALI')}</b><small>Admin</small></div>
     ${!m.passwordSet ? `<h1>Set up <em>admin</em></h1><p>Add an environment variable named <code>ADMIN_PASSWORD</code> in your Vercel project (Settings › Environment Variables), then redeploy. You'll sign in here with that password.</p>${setupList()}`
     : `<h1>Welcome <em>back</em></h1><p class="muted">Sign in to manage projects, photos, page content and enquiries.</p>
     <form id="lform"><div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div><button class="btn" style="width:100%">Sign in</button><div class="formnote" id="lnote" role="status"></div></form>`}
