@@ -401,7 +401,7 @@ html[data-theme=dark] .theme .moon{display:block}
   .bnav .wa-i{color:#1FA855}
   body:not(.adm){padding-bottom:calc(92px + env(safe-area-inset-bottom))}
   .wa{display:none!important}
-  .mbar{bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  .mbar{bottom:calc(122px + env(safe-area-inset-bottom))!important}
   .toast{bottom:calc(104px + env(safe-area-inset-bottom))}
   .lb{z-index:420}
 }
