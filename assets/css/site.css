@@ -77,7 +77,7 @@ p{margin:0 0 1em}
 .crumbs a{text-decoration:none}
 .phead .deco{position:absolute;right:-60px;top:-40px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle at 30% 30%,var(--sand),transparent 70%);z-index:1}
 .phead .cutout{position:absolute;right:max(20px,calc((100vw - 1240px)/2));bottom:-10px;width:min(30vw,340px);z-index:2}
-@media(max-width:820px){.phead .cutout{opacity:.25;width:200px}}
+@media(max-width:820px){.phead{padding-bottom:10px}.phead .cutout{position:relative;right:auto;bottom:auto;display:block;width:150px;margin:-10px 16px 0 auto}}
 
 /* hero */
 .hero{padding:30px 0 100px;overflow:hidden;position:relative}
