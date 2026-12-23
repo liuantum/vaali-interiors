@@ -45,7 +45,7 @@ const DEF_CONTENT = {
   ],
   pages: {
     home: {
-      heroLabel: 'Value | Assurance | Aesthetic | Longevity | Integrity', heroTitle1: 'Spaces that feel', heroTitle2: 'unmistakably yours.',
+      heroLabel: 'Value | Assurance | Aesthetic | Legacy | Integrity', heroTitle1: 'Spaces that feel', heroTitle2: 'unmistakably yours.',
       heroText: 'From concept to completion, Vaali Design and Build designs, constructs and finishes homes and workspaces. One team for the building and the interiors.',
       heroImage: IMG.tvMarble, heroCutout: CUT.turnkey, heroChips: ['Interior', 'Construction', 'Renovation', 'Turnkey Projects'],
       cardValue: '2 min', cardLabel: 'to an itemised estimate',
@@ -156,6 +156,7 @@ const OLD_CONTENT = {
     about: {intro: 'Vaali Interiors is an interior design and build studio. We plan, design and make every space ourselves, so what you approve is exactly what you get.'}
   }
 };
+const OLD_VALUES = {pages: {home: {heroLabel: 'Value | Assurance | Aesthetic | Longevity | Integrity'}}};
 // The stock photos and lists the site first shipped with. Old pictures no longer exist, so the current defaults take over.
 const oldPicture = u => typeof u === 'string' && /images\.unsplash\.com|cutouts\/(chair-ring|armchair-leather|plant-)/.test(u);
 const OLD_LISTS = ['Meet|Design|Quote|Build|Move in', 'Full home interiors|Modular kitchens|Wardrobes & storage|Bedrooms & living|Offices & commercial|Design consultation'];
@@ -173,7 +174,7 @@ function dropOld(v, old) {
   }
   return o;
 }
-const mergeContent = saved => mergeDeep(DEF_CONTENT, dropPictures(dropOld(saved, OLD_CONTENT)));
+const mergeContent = saved => mergeDeep(DEF_CONTENT, dropPictures(dropOld(dropOld(saved, OLD_CONTENT), OLD_VALUES)));
 
 const g = (url, caption) => ({url, caption});
 const SAMPLE_PROJECTS = [
