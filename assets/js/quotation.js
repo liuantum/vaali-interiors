@@ -100,6 +100,7 @@ function calcQuote(q, pr) {
 /* ---------- quotation ---------- */
 const num = (v, d = 0) => { const n = Number(v); return Number.isFinite(n) ? n : d; };
 const str = (v, n = 300) => String(v ?? '').trim().slice(0, n);
+const pos = (v, max = 1e10) => Math.min(max, Math.max(0, num(v)));
 const to100 = v => Math.round(v / 100) * 100;
 const withDefaults = pr => ({...DEF_PRICING, ...(pr || {})});
 const qdocWith = d => ({...DEF_QDOC, ...(d || {})});
@@ -108,14 +109,41 @@ const qdocWith = d => ({...DEF_QDOC, ...(d || {})});
 const today = (addDays = 0) => new Date(Date.now() + 5.5 * 36e5 + addDays * 864e5).toISOString().slice(0, 10);
 const isExpired = d => !!d.validUntil && d.validUntil < today();
 
+/* A quotation has categories (sections) with items. A sub-category is a heading row inside the
+   items, {head: true, name}: the items after it belong to it, up to the next heading. */
+const heading = name => ({head: true, name, text: '', qty: 0, unit: '', rate: 0});
+// Items of a category as [{name, at, items}]; the first group has no name when items come before any heading.
+function groupsOf(s) {
+  const out = [];
+  (s.items || []).forEach((it, at) => { if (it.head) out.push({name: it.name, at, items: []}); else { if (!out.length) out.push({name: '', at: -1, items: []}); out[out.length - 1].items.push(it); } });
+  return out;
+}
+// Work lines ordered so that each sub-category stays together, with ungrouped lines first.
+function byGroup(list) {
+  const keys = ['', ...new Set(list.map(w => str(w.group, 120)).filter(Boolean))];
+  return keys.flatMap(k => list.filter(w => str(w.group, 120) === k));
+}
+const cleanSections = L => (Array.isArray(L) ? L : []).slice(0, 60).map(s => ({name: str(s?.name, 120), note: str(s?.note, 300), items: (Array.isArray(s?.items) ? s.items : []).slice(0, 150).map(it => it?.head ? heading(str(it.name, 120)) : {name: str(it?.name, 160), text: str(it?.text, 600), qty: pos(it?.qty, 1e7), unit: str(it?.unit, 20), rate: pos(it?.rate)})}));
+
+// The saved list of categories and items starts from the rates: one category per room, plus the add-ons.
+function listFromRates(pricing) {
+  const pr = withDefaults(pricing), k = num(pr.finishes[0]?.mult, 1);
+  const work = (kind, x) => x.work || DEF_PRICING[kind].find(d => d.id === x.id)?.work;
+  const out = pr.rooms.map(r => ({name: r.name, note: '', items: split(to100(r.base * k), work('rooms', r), 1, 'nos')}));
+  out.push(...pr.commercial.map(c => ({name: c.name + ' fit-out', note: '', items: split(Math.round(c.rate * k), work('commercial', c), 1, 'sq ft')})));
+  out.push({name: 'Add-ons', note: '', items: pr.addons.map(a => ({name: a.name, text: '', qty: 1, unit: a.type === 'sqft' ? 'sq ft' : 'lot', rate: num(a.rate)}))});
+  return {sections: cleanSections(out.filter(s => s.items.length))};
+}
+
 // Splits one price into lines by share; the last line takes the rounding difference.
 function split(price, work, qty, unit) {
-  const list = (work || []).filter(w => w?.name && num(w.share) > 0), sum = list.reduce((s, w) => s + num(w.share), 0);
+  const list = byGroup((work || []).filter(w => w?.name && num(w.share) > 0)), sum = list.reduce((s, w) => s + num(w.share), 0);
   let left = price;
-  return list.map((w, i) => {
+  return list.flatMap((w, i) => {
     const rate = i === list.length - 1 ? left : Math.round(price * num(w.share) / sum / (price > 5000 ? 100 : 1)) * (price > 5000 ? 100 : 1);
     left -= rate;
-    return {name: w.name, text: w.text || '', qty, unit, rate};
+    const it = {name: w.name, text: w.text || '', qty, unit, rate}, g = str(w.group, 120);
+    return g && g !== str(list[i - 1]?.group, 120) ? [heading(g), it] : [it];
   });
 }
 
@@ -180,13 +208,12 @@ function buildQuotation({q, lines, who = {}, pricing, qdoc, stage = 'draft', lea
 // Keeps only known fields with sane types, so a stored quotation can always be shown.
 function normalize(d) {
   const day = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '';
-  const pos = (v, max = 1e10) => Math.min(max, Math.max(0, num(v)));
   return {
     id: str(d.id, 60), no: str(d.no, 40), rev: num(d.rev, 1), stage: ['draft', 'estimate', 'final'].includes(d.stage) ? d.stage : 'draft', leadId: str(d.leadId, 60),
     customer: {name: str(d.customer?.name, 100), greet: str(d.customer?.greet, 120), phone: str(d.customer?.phone, 30), email: str(d.customer?.email, 120)},
     property: str(d.property, 160), type: str(d.type, 80), city: str(d.city, 120), area: pos(d.area, 1e7), scope: str(d.scope, 80), finish: str(d.finish, 80), weeks: pos(d.weeks, 520),
     date: day(d.date) || today(), validUntil: day(d.validUntil),
-    sections: (Array.isArray(d.sections) ? d.sections : []).slice(0, 60).map(s => ({name: str(s?.name, 120), note: str(s?.note, 300), items: (Array.isArray(s?.items) ? s.items : []).slice(0, 100).map(it => ({name: str(it?.name, 160), text: str(it?.text, 600), qty: pos(it?.qty, 1e7), unit: str(it?.unit, 20), rate: pos(it?.rate)}))})),
+    sections: cleanSections(d.sections),
     discountType: d.discountType === 'pct' ? 'pct' : 'flat', discount: pos(d.discount), gstPct: pos(d.gstPct, 100),
     payments: (Array.isArray(d.payments) ? d.payments : []).slice(0, 20).map(p => ({name: str(p?.name, 120), pct: pos(p?.pct, 100)})),
     intro: str(d.intro, 1500), terms: (Array.isArray(d.terms) ? d.terms : []).slice(0, 40).map(t => str(t, 600)).filter(Boolean),
@@ -196,5 +223,5 @@ function normalize(d) {
 // What the customer's link may show: no phone, email, internal notes or enquiry reference.
 function publicView(d) { const {leadId, notes, customer, ...rest} = normalize(d); return {...rest, customer: {name: customer.name, greet: customer.greet}}; }
 
-globalThis.VQ = {DEF_PRICING, DEF_QDOC, calcQuote, withDefaults, qdocWith, buildSections, buildQuotation, normalize, publicView, totals, lineTotal, sectionTotal, today, isExpired};
+globalThis.VQ = {DEF_PRICING, DEF_QDOC, calcQuote, withDefaults, qdocWith, buildSections, buildQuotation, normalize, publicView, totals, lineTotal, sectionTotal, today, isExpired, heading, groupsOf, cleanSections, listFromRates};
 }

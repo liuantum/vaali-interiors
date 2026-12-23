@@ -36,6 +36,9 @@ html[data-theme=dark] .qtot{background:linear-gradient(135deg,#F6BB66,#DB9644 50
 .qsec td span{display:block;font-size:13px;color:var(--muted);white-space:pre-line}
 .qtwo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .qpay{list-style:none;margin:0;padding:0}
+.qsec tr.sub th,.qsec tr.sub td{border-top:1px solid var(--line);padding:14px 0 6px;font-size:14px;font-weight:600;color:var(--ink);text-align:left}
+.qsec tr.sub td{text-align:right}
+.qsec tr.sub+tr td{border-top:0}
 .qpay li,.qsum>div{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .qpay li:first-child,.qsum>div:first-child{border-top:0;padding-top:0}
 .qpay small{display:block;color:var(--muted);font-size:13px}
@@ -81,3 +84,5 @@ html[data-theme=dark] .qsum .disc{color:#8FD8A6}
   .qtwo{grid-template-columns:1fr 1fr;gap:10px;break-inside:avoid}
 }
 @media screen and (max-width:700px){footer{background:none}.qform2 button{width:100%}}
+@media screen and (max-width:700px){.qsec tr.sub{grid-template-columns:1fr auto;border-top:1px solid var(--line);padding:14px 0 2px}.qsec tr.sub th{border:0;padding:0}.qsec tr.sub td:first-child,.qsec tr.sub td{grid-column:auto;border:0;padding:0;font-size:14px}.qsec tr.sub+tr{border-top:0}}
+@media print{.qsec tr.sub{break-after:avoid}}

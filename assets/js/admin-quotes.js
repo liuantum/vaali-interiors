@@ -1,7 +1,7 @@
 /* Vaali Design and Build — admin: quotations (list, builder, editor, sharing) */
 window.VAdminQuotes = ({A, call, render, keepScroll, markDirty, ask, dialog, fieldHTML, prices, content}) => {
 const {esc, inr, digits, toast, fmtDate, $} = V;
-const {totals, sectionTotal, lineTotal, buildQuotation, calcQuote, isExpired, today, qdocWith} = VQ;
+const {totals, sectionTotal, lineTotal, heading, groupsOf, buildQuotation, calcQuote, isExpired, today, qdocWith} = VQ;
 const clone = x => structuredClone(x);
 const list = () => A.d.quotes ||= [];
 const linkOf = d => location.origin + '/q/' + d.id;
@@ -37,12 +37,12 @@ function builder({who = {}, choices, fresh = true}, done) {
   g.rooms ||= {}; g.addons ||= []; g.areaTouched = true;
   if (!g.area) g.area = Math.round(calcQuote({...g, areaTouched: false}, pr).area);
   const sel = (k, l, o) => `<div class="field"><label for="b-${k}">${l}</label><select id="b-${k}" data-b="${k}">${o.map(x => `<option value="${esc(x.id)}" ${x.id === g[k] ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>`;
-  const body = () => `${fresh ? `<div class="grid">${[['name', 'Customer name'], ['phone', 'Phone'], ['email', 'Email'], ['city', 'City / area']].map(([k, l]) => `<div class="field half"><label for="w-${k}">${l}</label><input id="w-${k}" data-w="${k}" value="${esc(who[k] || '')}"></div>`).join('')}</div>` : '<p class="hint">This replaces the current sections with new ones from your rates.</p>'}
+  const body = () => `${fresh ? `<div class="grid">${[['name', 'Customer name'], ['phone', 'Phone'], ['email', 'Email'], ['city', 'City / area']].map(([k, l]) => `<div class="field half"><label for="w-${k}">${l}</label><input id="w-${k}" data-w="${k}" value="${esc(who[k] || '')}"></div>`).join('')}</div>` : '<p class="hint">This replaces the current categories with new ones from your rates.</p>'}
     <div class="seg" role="group" aria-label="Project type">${[['home', 'Full home'], ['rooms', 'Selected rooms'], ['commercial', 'Commercial']].map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${g.mode === k}">${l}</button>`).join('')}</div>
     <div class="grid3">${g.mode === 'home' ? sel('home', 'Layout', [...pr.homes, ...(g.home ? [] : [{id: '', name: 'Custom'}])]) : g.mode === 'commercial' ? sel('ctype', 'Type of space', pr.commercial) : ''}<div class="field"><label for="b-area">Area (sq ft)</label><input id="b-area" type="number" min="0" data-b="area" value="${esc(g.area)}"></div>${sel('scope', 'Scope', pr.scopes)}${sel('finish', 'Finish', pr.finishes)}</div>
     ${g.mode === 'commercial' ? '' : `<div class="broom">${pr.rooms.map(r => `<label><span>${esc(r.name)}</span><input type="number" min="0" max="9" data-room="${esc(r.id)}" value="${g.rooms[r.id] || 0}"></label>`).join('')}</div>`}
     <div class="badd">${pr.addons.map(a => `<label><input type="checkbox" data-addon="${esc(a.id)}" ${g.addons.includes(a.id) ? 'checked' : ''}> ${esc(a.name)}</label>`).join('')}</div>`;
-  const d = dialog(`<div class="dhead"><h2>${fresh ? 'New quotation' : 'Rebuild from rates'}</h2><button type="button" class="round" data-x aria-label="Close">✕</button></div><div class="dbody" id="bbody">${body()}</div><div class="dfoot"><div><small>Before GST</small><b id="btot"></b></div><div class="row">${fresh ? '<button type="button" class="btn sm ghost" data-blank>Start blank</button>' : ''}<button type="button" class="btn sm" data-go>${fresh ? 'Create quotation' : 'Replace sections'}</button></div></div>`, 'wide');
+  const d = dialog(`<div class="dhead"><h2>${fresh ? 'New quotation' : 'Rebuild from rates'}</h2><button type="button" class="round" data-x aria-label="Close">✕</button></div><div class="dbody" id="bbody">${body()}</div><div class="dfoot"><div><small>Before GST</small><b id="btot"></b></div><div class="row">${fresh ? '<button type="button" class="btn sm ghost" data-blank>Start blank</button>' : ''}<button type="button" class="btn sm" data-go>${fresh ? 'Create quotation' : 'Replace categories'}</button></div></div>`, 'wide');
   const sum = () => d.querySelector('#btot').textContent = inr(calcQuote(g, pr).total);
   sum();
   d.addEventListener('input', e => {
@@ -78,26 +78,110 @@ function sumHTML(d) {
   const t = totals(d);
   return `<div class="sline"><span>Subtotal</span><b>${inr(t.subtotal)}</b></div>${t.discount ? `<div class="sline"><span>Discount</span><b>− ${inr(t.discount)}</b></div>` : ''}<div class="sline"><span>GST ${esc(d.gstPct)}%</span><b>${inr(t.gst)}</b></div><div class="sline big"><span>Total</span><b>${inr(t.total)}</b></div>${d.payments.length && !t.paymentsFull ? '<p class="swarn">Payment stages do not add up to 100%.</p>' : ''}`;
 }
+const UNITS = `<datalist id="units">${['nos', 'sq ft', 'rft', 'set', 'lot', 'hrs'].map(u => `<option value="${u}">`).join('')}</datalist>`;
+// One category with its sub-categories and items. `root` is 'quote' for a quotation or 'catalogue' for the saved list, which has no quantities.
+function categoryHTML(L, i, root) {
+  const s = L[i], q = root === 'quote', last = L.length - 1, n = s.items.length, name = s.name || 'this category';
+  const inp = (path, v, o = '') => `<input data-root="${root}" data-path="${P(['sections', i, ...path])}" value="${esc(v ?? '')}" ${o}>`;
+  const btn = (k, j, label, icon, off) => `<button data-qi="${k}" data-i="${i}" data-j="${j}" title="${label}" aria-label="${label}" ${off ? 'disabled' : ''}>${icon}</button>`;
+  const row = (it, j) => {
+    if (it.head) { const [up, down] = headMoves(s.items, j); return `<div class="qsub">${inp(['items', j, 'name'], it.name, 'placeholder="Sub-category, such as Cabinets" aria-label="Sub-category name"')}${q ? `<b data-gt="${i}-${j}">${inr(groupTotal(s, j))}</b>` : ''}<div class="mini">${btn('addin', j, 'Add item to this sub-category', '+')}${btn('up', j, 'Move sub-category up', '↑', up < 0)}${btn('down', j, 'Move sub-category down', '↓', down < 0)}${btn('del', j, 'Delete sub-category', '✕')}</div></div>`; }
+    const f = k => ['items', j, k];
+    return `<div class="qit ${q ? '' : 'nq'}"><div>${inp(f('name'), it.name, 'placeholder="Item" aria-label="Item"')}${inp(f('text'), it.text, 'class="qtext" placeholder="Material, size or other detail" aria-label="Item detail"')}</div>${q ? `<label><span>Qty</span>${inp(f('qty'), it.qty, 'type="number" min="0" step="any" data-num="1" aria-label="Quantity"')}</label>` : ''}<label><span>Unit</span>${inp(f('unit'), it.unit, 'list="units" aria-label="Unit"')}</label><label><span>Rate ₹</span>${inp(f('rate'), it.rate, 'type="number" min="0" step="any" data-num="1" aria-label="Rate"')}</label>${q ? `<b data-lt="${i}-${j}">${inr(lineTotal(it))}</b>` : ''}<div class="mini">${btn('up', j, 'Move item up', '↑', !j && (!q || !i))}${btn('down', j, 'Move item down', '↓', j === n - 1 && (!q || i === last))}${btn('del', j, 'Delete item', '✕')}</div></div>`;
+  };
+  return `<section class="panel qs"><div class="qsh">${inp(['name'], s.name, 'class="qsn" placeholder="Category, such as Kitchen" aria-label="Category name"')}${q ? `<b data-st="${i}">${inr(sectionTotal(s))}</b>` : ''}<div class="mini"><button data-qs="up" data-i="${i}" aria-label="Move category up" ${i ? '' : 'disabled'}>↑</button><button data-qs="down" data-i="${i}" aria-label="Move category down" ${i < last ? '' : 'disabled'}>↓</button><button data-qs="copy" data-i="${i}" title="Duplicate category" aria-label="Duplicate category">⧉</button><button data-qs="del" data-i="${i}" title="Delete category" aria-label="Delete ${esc(name)}">✕</button></div></div>
+    ${inp(['note'], s.note, 'class="qnote" placeholder="Note under the category name (optional)" aria-label="Category note"')}
+    ${n ? `<div class="qit qith ${q ? '' : 'nq'}" aria-hidden="true"><span>Item</span>${q ? '<span>Qty</span>' : ''}<span>Unit</span><span>Rate ₹</span>${q ? '<span>Amount</span>' : ''}<span></span></div>` : '<p class="hint" style="margin:14px 0 0">No items yet.</p>'}
+    ${s.items.map(row).join('')}
+    <div class="row qadd"><button class="btn sm ghost" data-qi="add" data-i="${i}">+ Add item</button><button class="btn sm ghost" data-qi="sub" data-i="${i}">+ Add sub-category</button>${q ? `<button class="btn sm ghost" data-qpick="${i}">+ Pick from saved list</button><button class="textbtn" data-qkeep="${i}">Save to my list</button>` : ''}</div></section>`;
+}
+// A sub-category moves with its items. Returns where it would go: [start of the block above, start of the block below], or -1.
+const blockEnd = (I, j) => { let k = j + 1; while (k < I.length && !I[k].head) k++; return k; };
+function headMoves(I, j) { let up = j - 1; while (up >= 0 && !I[up].head) up--; const end = blockEnd(I, j); return [up, end < I.length ? end : -1]; }
+const groupTotal = (s, j) => s.items.slice(j + 1, blockEnd(s.items, j)).reduce((t, it) => t + lineTotal(it), 0);
+
+/* ---------- saved list ---------- */
+let li = 0;
+function listView() {
+  const L = A.cat.sections; li = Math.max(0, Math.min(li, L.length - 1));
+  return `<div class="ph"><div><h1>Categories & items</h1><p class="sub">Your own list of work and rates. Pick from it in any quotation.</p></div><button class="btn sm" data-qs="add">+ Add category</button></div>
+    ${A.d.catalogue ? '' : '<div class="notice"><div><b>This list was filled from your Rates</b><p>Change anything here and save to make it yours. Rates here are your normal prices, before finish levels.</p></div></div>'}
+    ${UNITS}${L.length ? `<div class="seg catseg" role="group" aria-label="Category">${L.map((s, i) => `<button data-qcat="${i}" aria-pressed="${i === li}">${esc(s.name || 'New category')} <small>${s.items.filter(x => !x.head).length}</small></button>`).join('')}</div>${categoryHTML(L, li, 'catalogue')}` : '<div class="empty">No categories yet. Add one to start your list.</div>'}
+    <p class="hint">Changing this list does not change quotations you have already made. What the website’s automatic quotation includes for each room is set in Rates.</p>`;
+}
+async function saveList(cat) { const r = await call('saveCatalogue', {data: cat}); A.d.catalogue = r.catalogue; A.cat = clone(r.catalogue); }
+const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+// Puts items into a category under the sub-category of that name, which is made when missing.
+function addTo(s, sub, items) {
+  const I = s.items, j = sub ? I.findIndex(x => x.head && same(x.name, sub)) : -1;
+  if (sub && j < 0) I.push(heading(sub), ...items);
+  else if (sub) I.splice(blockEnd(I, j), 0, ...items);
+  else { const h = I.findIndex(x => x.head); I.splice(h < 0 ? I.length : h, 0, ...items); }
+}
+const isBlank = it => !it.head && !it.name && !it.text && !Number(it.rate);
+function pickItems(into) {
+  const L = A.cat.sections, chosen = new Set(); let find = '';
+  const rows = () => L.map((s, a) => {
+    const hit = same(s.name, find) || s.name.toLowerCase().includes(find), G = groupsOf(s).map(g => ({...g, items: g.items.filter(it => it.name && (hit || (g.name + ' ' + it.name + ' ' + it.text).toLowerCase().includes(find)))})).filter(g => g.items.length);
+    if (!G.length) return '';
+    const keys = G.flatMap(g => g.items.map(it => a + '-' + s.items.indexOf(it))), all = keys.every(k => chosen.has(k));
+    return `<div class="pkc"><label class="pkh"><input type="checkbox" data-all="${keys.join(' ')}" ${all ? 'checked' : ''}><b>${esc(s.name)}</b></label>${G.map(g => `${g.name ? `<p>${esc(g.name)}</p>` : ''}${g.items.map(it => { const k = a + '-' + s.items.indexOf(it); return `<label><input type="checkbox" data-k="${k}" ${chosen.has(k) ? 'checked' : ''}><span>${esc(it.name)}${it.text ? `<small>${esc(it.text)}</small>` : ''}</span><em>${inr(it.rate)}${it.unit ? ' / ' + esc(it.unit) : ''}</em></label>`; }).join('')}`).join('')}</div>`;
+  }).join('') || `<div class="empty">${L.length ? 'Nothing matches.' : 'Your saved list is empty. Add to it in Categories & items.'}</div>`;
+  const title = into === null ? 'Pick from saved list' : 'Add to ' + (A.q.sections[into].name || 'this category');
+  const d = dialog(`<div class="dhead"><h2>${esc(title)}</h2><button type="button" class="round" data-x aria-label="Close">✕</button></div><div class="pkf"><input type="search" placeholder="Search items…" aria-label="Search items"></div><div class="dbody pk">${rows()}</div><div class="dfoot"><div><small data-n></small></div><button type="button" class="btn sm" data-go disabled>Add items</button></div>`, 'wide');
+  const draw = () => { d.querySelector('.pk').innerHTML = rows(); }, count = () => { const n = chosen.size; d.querySelector('[data-n]').textContent = n ? `${n} selected` : 'Tick a category to take all of it.'; d.querySelector('[data-go]').disabled = !n; };
+  count();
+  d.addEventListener('input', e => {
+    const t = e.target;
+    if (t.type === 'search') { find = t.value.trim().toLowerCase(); draw(); return; }
+    for (const k of (t.dataset.all || t.dataset.k).split(' ')) chosen[t.checked ? 'add' : 'delete'](k);
+    if (t.dataset.all) t.closest('.pkc').querySelectorAll('[data-k]').forEach(c => c.checked = t.checked);
+    else { const h = t.closest('.pkc').querySelector('[data-all]'); h.checked = h.dataset.all.split(' ').every(k => chosen.has(k)); }
+    count();
+  });
+  d.querySelector('[data-go]').onclick = () => {
+    const S = A.q.sections;
+    // An untouched new category would only be in the way.
+    if (into === null) for (let k = S.length - 1; k >= 0; k--) if (S[k].items.every(isBlank) && (!S[k].name || S[k].name === 'Scope of work')) S.splice(k, 1);
+    L.forEach((s, a) => {
+      const G = groupsOf(s).map(g => [g.name, g.items.filter(it => chosen.has(a + '-' + s.items.indexOf(it))).map(it => ({...clone(it), qty: 1}))]).filter(g => g[1].length);
+      if (!G.length) return;
+      let to = into === null ? S.find(x => same(x.name, s.name)) : S[into];
+      if (!to) S.push(to = {name: s.name, note: s.note, items: []});
+      to.items = to.items.filter(it => !isBlank(it));
+      G.forEach(([sub, items]) => addTo(to, sub, items));
+    });
+    d.close(); toast(`${chosen.size} item${chosen.size > 1 ? 's' : ''} added. Set the quantities.`); changed();
+  };
+}
+async function keep(s) {
+  const name = s.name.replace(/\s×\s\d+$/, '').trim(), items = s.items.filter(it => !it.head && it.name.trim());
+  if (!name || !items.length) return toast('Give the category a name and at least one item first.');
+  const cat = clone(A.cat); let to = cat.sections.find(x => same(x.name, name)), added = 0, updated = 0;
+  if (!to) cat.sections.push(to = {name, note: s.note, items: []});
+  for (const g of groupsOf(s)) for (const it of g.items) {
+    if (!it.name.trim()) continue;
+    const old = to.items.find(x => !x.head && same(x.name, it.name));
+    if (old) { Object.assign(old, {text: it.text, unit: it.unit, rate: it.rate}); updated++; } else { addTo(to, g.name, [{...clone(it), qty: 1}]); added++; }
+  }
+  await saveList(cat);
+  toast(`“${name}” saved to your list: ${[added && added + ' added', updated && updated + ' updated'].filter(Boolean).join(', ')}.`);
+}
+
 function editor() {
   const d = A.q, r = A.d.qreply?.[d.id], saved = !!d.id, inp = (path, v, o = '') => `<input data-root="quote" data-path="${P(path)}" value="${esc(v ?? '')}" ${o}>`;
-  const units = ['nos', 'sq ft', 'rft', 'set', 'lot', 'hrs'];
-  const last = d.sections.length - 1;
   return `<div class="ph"><div><button class="textbtn" data-qback>← All quotations</button><h1>${esc(d.customer.name || 'New quotation')}</h1><p class="sub">${esc(d.no || 'Number is given when you save')} ${saved ? chip(d) : '<span class="st">Not saved</span>'}</p></div>
       <div class="row">${saved ? `<a class="btn sm ghost" href="${esc('/q/' + d.id)}" target="_blank" rel="noopener">Preview ↗</a>` : ''}${d.stage === 'draft' ? '<button class="btn sm ghost" data-save="quote">Save draft</button>' : ''}<button class="btn sm" data-qconfirm>${d.stage === 'final' ? 'Share' : d.stage === 'estimate' ? 'Confirm & share' : 'Save & share'}</button></div></div>
     ${r ? `<div class="notice"><div><b>${esc(r.name)} ${r.action === 'accept' ? 'accepted' : 'asked for changes to'} ${r.rev === d.rev ? 'this quotation' : 'an earlier version'}</b><p>${esc(fmtDate(r.at))}, at ${inr(r.total)}${r.message ? '. “' + esc(r.message) + '”' : ''}</p></div></div>` : ''}
     ${d.stage === 'estimate' ? '<div class="notice"><div><b>Created automatically from the website</b><p>The customer can already open it as a preliminary estimate. Check the figures, then confirm it so they can accept.</p></div></div>' : ''}
-    <datalist id="units">${units.map(u => `<option value="${u}">`).join('')}</datalist>
+    ${UNITS}
     <div class="qedit"><div>
       <section class="panel"><h3>Customer and project</h3><div class="grid">${[F('name', 'Customer name', {half: 1}), F('greet', 'Shown on quotation as', {half: 1}), F('phone', 'Phone (for WhatsApp)', {half: 1}), F('email', 'Email', {half: 1})].map(f => fieldHTML(f, ['customer'], d, 'quote')).join('')}
         ${[F('property', 'Property name', {half: 1}), F('city', 'Location', {half: 1}), F('type', 'Project type', {half: 1}), F('area', 'Area (sq ft)', {half: 1, type: 'number'}), F('scope', 'Scope', {half: 1}), F('finish', 'Finish', {half: 1}), F('weeks', 'Timeline (weeks)', {half: 1, type: 'number'})].map(f => fieldHTML(f, [], d, 'quote')).join('')}
         <div class="field half"><label for="q-valid">Valid until</label><input id="q-valid" type="date" data-root="quote" data-path="${P(['validUntil'])}" value="${esc(d.validUntil)}"></div></div></section>
-      <div class="arrhead"><h2 class="h2s">Sections and items</h2><button class="btn sm ghost" data-qrebuild>Rebuild from rates</button></div>
-      ${d.sections.map((s, i) => `<section class="panel qs"><div class="qsh">${inp(['sections', i, 'name'], s.name, 'class="qsn" placeholder="Section, such as Kitchen" aria-label="Section name"')}<b data-st="${i}">${inr(sectionTotal(s))}</b><div class="mini"><button data-qs="up" data-i="${i}" aria-label="Move section up" ${i ? '' : 'disabled'}>↑</button><button data-qs="down" data-i="${i}" aria-label="Move section down" ${i < last ? '' : 'disabled'}>↓</button><button data-qs="copy" data-i="${i}" title="Duplicate section" aria-label="Duplicate section">⧉</button><button data-qs="del" data-i="${i}" aria-label="Delete section">✕</button></div></div>
-        ${inp(['sections', i, 'note'], s.note, 'class="qnote" placeholder="Note under the section name (optional)" aria-label="Section note"')}
-        <div class="qit qith" aria-hidden="true"><span>Item</span><span>Qty</span><span>Unit</span><span>Rate ₹</span><span>Amount</span><span></span></div>
-        ${s.items.map((it, j) => { const p = k => ['sections', i, 'items', j, k]; return `<div class="qit"><div>${inp(p('name'), it.name, 'placeholder="Item" aria-label="Item"')}${inp(p('text'), it.text, 'class="qtext" placeholder="Material, size or other detail" aria-label="Item detail"')}</div><label><span>Qty</span>${inp(p('qty'), it.qty, 'type="number" min="0" step="any" data-num="1" aria-label="Quantity"')}</label><label><span>Unit</span>${inp(p('unit'), it.unit, 'list="units" aria-label="Unit"')}</label><label><span>Rate ₹</span>${inp(p('rate'), it.rate, 'type="number" min="0" step="any" data-num="1" aria-label="Rate"')}</label><b data-lt="${i}-${j}">${inr(lineTotal(it))}</b><div class="mini"><button data-qi="up" data-i="${i}" data-j="${j}" aria-label="Move item up" ${j ? '' : 'disabled'}>↑</button><button data-qi="del" data-i="${i}" data-j="${j}" aria-label="Delete item">✕</button></div></div>`; }).join('')}
-        <button class="btn sm ghost" data-qi="add" data-i="${i}">+ Add item</button></section>`).join('')}
-      <button class="btn ghost sm" data-qs="add">+ Add section</button>
+      <div class="arrhead"><h2 class="h2s">Categories and items</h2><button class="btn sm ghost" data-qrebuild>Rebuild from rates</button></div>
+      ${d.sections.map((_, i) => categoryHTML(d.sections, i, 'quote')).join('')}
+      <div class="row"><button class="btn ghost sm" data-qs="add">+ Add category</button><button class="btn ghost sm" data-qpick="all">+ Pick from saved list</button></div>
       <section class="panel" style="margin-top:18px"><h3>Payment schedule</h3>${d.payments.map((p, i) => `<div class="qpayr">${inp(['payments', i, 'name'], p.name, 'placeholder="Stage" aria-label="Payment stage"')}<label>${inp(['payments', i, 'pct'], p.pct, 'type="number" min="0" max="100" step="any" data-num="1" aria-label="Percent"')}<span>%</span></label><b data-pt="${i}">${inr(totals(d).payments[i].amt)}</b><div class="mini"><button data-qp="${i}" aria-label="Delete stage">✕</button></div></div>`).join('')}<button class="btn sm ghost" data-qp="add">+ Add stage</button></section>
       <section class="panel"><h3>Wording</h3><div class="grid">${fieldHTML(F('intro', 'Opening note', {type: 'textarea'}), [], d, 'quote')}${fieldHTML(F('terms', 'Terms and conditions (one per line)', {type: 'lines'}), [], d, 'quote')}${fieldHTML(F('notes', 'Private notes (the customer never sees these)', {type: 'textarea'}), [], d, 'quote')}</div></section>
     </div>
@@ -107,7 +191,7 @@ function editor() {
 }
 function refresh() {
   const d = A.q; if (!d) return;
-  d.sections.forEach((s, i) => { const b = document.querySelector(`[data-st="${i}"]`); if (b) b.textContent = inr(sectionTotal(s)); s.items.forEach((it, j) => { const c = document.querySelector(`[data-lt="${i}-${j}"]`); if (c) c.textContent = inr(lineTotal(it)); }); });
+  d.sections.forEach((s, i) => { const b = document.querySelector(`[data-st="${i}"]`); if (b) b.textContent = inr(sectionTotal(s)); s.items.forEach((it, j) => { const c = document.querySelector(`[data-${it.head ? 'gt' : 'lt'}="${i}-${j}"]`); if (c) c.textContent = inr(it.head ? groupTotal(s, j) : lineTotal(it)); }); });
   totals(d).payments.forEach((p, i) => { const b = document.querySelector(`[data-pt="${i}"]`); if (b) b.textContent = inr(p.amt); });
   if ($('qsum')) $('qsum').innerHTML = sumHTML(d);
 }
@@ -147,9 +231,9 @@ function share(d) {
 }
 
 /* ---------- events ---------- */
-const changed = () => { markDirty('quote'); keepScroll(render); };
+const changed = () => { markDirty(A.q ? 'quote' : 'catalogue'); keepScroll(render); };
 async function click(b) {
-  const s = b.dataset, d = A.q, i = Number(s.i), j = Number(s.j);
+  const s = b.dataset, d = A.q || (A.tab === 'items' ? A.cat : null), i = Number(s.i), j = Number(s.j);
   if (b.id === 'qnew') { create(); return true; }
   if (s.newquote) { const c = A.d.contacts.find(x => x.id === s.newquote); create({name: c.name, phone: c.phone, email: c.email, city: c.city}); return true; }
   if (s.leadquote) { fromLead(A.d.leads.find(l => l.id === s.leadquote)); return true; }
@@ -158,6 +242,9 @@ async function click(b) {
   if (s.qcopy) { copy(linkOf({id: s.qcopy}), 'Link copied.'); return true; }
   if (s.qshare) { const x = list().find(y => y.id === s.qshare); if (x.stage === 'final') share(x); else { open(x); toast('Check the figures, then press ' + (x.stage === 'estimate' ? 'Confirm & share.' : 'Save & share.')); } return true; }
   if (!d) return false;
+  if (s.qcat) { li = Number(s.qcat); keepScroll(render); return true; }
+  if (s.qpick) { pickItems(s.qpick === 'all' ? null : Number(s.qpick)); return true; }
+  if (s.qkeep) { if (A.busy) return true; A.busy = true; try { await keep(d.sections[Number(s.qkeep)]); } finally { A.busy = false; } return true; }
   if ('qback' in s) { if (A.qDirty && !await ask('Leave without saving this quotation?', 'Leave')) return true; A.q = null; A.qDirty = false; render(); return true; }
   if ('qconfirm' in s) {
     if (A.busy) return true; A.busy = true; b.disabled = true;
@@ -166,14 +253,27 @@ async function click(b) {
   }
   if ('qrebuild' in s) { const l = A.d.leads.find(x => x.id === d.leadId); builder({choices: l?.choices, fresh: false}, q => { const n = make({q, who: d.customer}); for (const k of ['sections', 'area', 'scope', 'finish', 'type', 'weeks']) d[k] = n[k]; changed(); }); return true; }
   if (s.qs) { const S = d.sections;
-    if (s.qs === 'add') S.push({name: '', note: '', items: [blankItem()]});
-    else if (s.qs === 'copy') S.splice(i + 1, 0, clone(S[i]));
-    else if (s.qs === 'del') { if (!await ask(`Remove “${S[i].name || 'this section'}” and its items?`, 'Remove')) return true; S.splice(i, 1); }
-    else { const k = s.qs === 'up' ? i - 1 : i + 1; [S[i], S[k]] = [S[k], S[i]]; }
+    if (s.qs === 'add') { S.push({name: '', note: '', items: [blankItem()]}); li = S.length - 1; }
+    else if (s.qs === 'copy') { S.splice(i + 1, 0, clone(S[i])); li = i + 1; }
+    else if (s.qs === 'del') { if (!await ask(`Remove “${S[i].name || 'this category'}” and everything in it?`, 'Remove')) return true; S.splice(i, 1); }
+    else { const k = s.qs === 'up' ? i - 1 : i + 1; [S[i], S[k]] = [S[k], S[i]]; li = k; }
     changed(); if (s.qs === 'add') [...document.querySelectorAll('.qsn')].pop()?.focus(); return true; }
-  if (s.qi) { const I = d.sections[i].items;
-    if (s.qi === 'add') I.push(blankItem()); else if (s.qi === 'del') I.splice(j, 1); else [I[j - 1], I[j]] = [I[j], I[j - 1]];
-    changed(); if (s.qi === 'add') document.querySelector(`[data-path='${JSON.stringify(['sections', i, 'items', I.length - 1, 'name'])}']`)?.focus(); return true; }
+  if (s.qi) {
+    const S = d.sections, I = S[i].items, it = I[j]; let at = -1;
+    if (s.qi === 'add') at = I.push(blankItem()) - 1;
+    else if (s.qi === 'addin') I.splice(at = blockEnd(I, j), 0, blankItem());
+    else if (s.qi === 'sub') { at = I.push(heading('')) - 1; I.push(blankItem()); }
+    else if (it.head) {
+      const end = blockEnd(I, j), [up, down] = headMoves(I, j);
+      if (s.qi === 'del') { if (end - j > 1 && !await ask(`Remove “${it.name || 'this sub-category'}” and its ${end - j - 1} item${end - j > 2 ? 's' : ''}?`, 'Remove')) return true; I.splice(j, end - j); }
+      else if (s.qi === 'up') I.splice(up, 0, ...I.splice(j, end - j));
+      else I.splice(j, 0, ...I.splice(down, blockEnd(I, down) - down));
+    }
+    else if (s.qi === 'del') I.splice(j, 1);
+    // past the edge of a category, an item moves on into the next one
+    else if (s.qi === 'up') { if (j) [I[j - 1], I[j]] = [it, I[j - 1]]; else S[i - 1].items.push(...I.splice(j, 1)); }
+    else if (j < I.length - 1) [I[j], I[j + 1]] = [I[j + 1], it]; else S[i + 1].items.unshift(...I.splice(j, 1));
+    changed(); if (at >= 0) document.querySelector(`[data-path='${JSON.stringify(['sections', i, 'items', at, 'name'])}']`)?.focus(); return true; }
   if (s.qp) { if (s.qp === 'add') d.payments.push({name: '', pct: 0}); else d.payments.splice(Number(s.qp), 1); changed(); return true; }
   if ('qdup' in s) { const n = clone(d); Object.assign(n, {id: '', no: '', rev: 1, stage: 'draft', leadId: '', date: today(), validUntil: today(Number(qdocWith(content().quoteDoc).validDays) || 15)}); open(n, true); toast('This is a copy. Save it to give it its own number and link.'); return true; }
   if ('qpull' in s) { if (await ask('Turn off the customer’s link? They will see that it is not available until you share it again.', 'Turn off') && await store('draft')) { toast('The link is off.'); render(); } return true; }
@@ -188,5 +288,5 @@ function input(t) {
     refresh();
   }
 }
-return {view, editor, click, input, save, state, chip, list, totals};
+return {view, editor, listView, saveList, click, input, save, state, chip, list, totals};
 };

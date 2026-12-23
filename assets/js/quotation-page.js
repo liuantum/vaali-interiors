@@ -1,7 +1,7 @@
 /* Vaali Design and Build — the customer's quotation page (/q/<token>) */
 {
 const {S, api, esc, safeUrl, inr, digits, $, bn, waLink, logoHTML, themeBtn} = V;
-const {totals, sectionTotal, lineTotal, isExpired} = VQ;
+const {totals, sectionTotal, lineTotal, groupsOf, isExpired} = VQ;
 const token = decodeURIComponent(location.pathname.match(/\/q\/([^/]+)/)?.[1] || new URLSearchParams(location.search).get('t') || '');
 let D = null, reply = null;
 const day = s => s ? new Date(s + 'T00:00:00').toLocaleDateString('en-IN', {day: 'numeric', month: 'long', year: 'numeric'}) : '';
@@ -30,7 +30,7 @@ function view() {
     <div class="qtot"><span>${D.stage === 'estimate' ? 'Estimated total' : 'Total'}</span><b>${inr(t.total)}</b><small>${D.gstPct ? `Includes ${esc(D.gstPct)}% GST` : 'GST not included'}</small></div></section>
   <section class="qcard"><h2>Project details</h2><dl class="qfacts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>
   <section class="qcard"><h2>What is included</h2>${D.sections.map(s => `<div class="qsec"><div class="qsech"><div><h3>${esc(s.name)}</h3>${s.note ? `<p>${esc(s.note)}</p>` : ''}</div><b>${inr(sectionTotal(s))}</b></div>
-    <table><thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Rate</th><th scope="col">Amount</th></tr></thead><tbody>${s.items.map(it => `<tr><td><b>${esc(it.name)}</b>${it.text ? `<span>${esc(it.text)}</span>` : ''}</td><td data-l="Qty">${qty(it.qty)} ${esc(it.unit)}</td><td data-l="Rate">${inr(it.rate)}</td><td data-l="Amount">${inr(lineTotal(it))}</td></tr>`).join('')}</tbody></table></div>`).join('') || '<p class="muted">Items will appear here soon.</p>'}</section>
+    <table><thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Rate</th><th scope="col">Amount</th></tr></thead><tbody>${groupsOf(s).filter(g => g.items.length).map(g => `${g.name ? `<tr class="sub"><th scope="rowgroup" colspan="3">${esc(g.name)}</th><td>${inr(sectionTotal(g))}</td></tr>` : ''}${g.items.map(it => `<tr><td><b>${esc(it.name)}</b>${it.text ? `<span>${esc(it.text)}</span>` : ''}</td><td data-l="Qty">${qty(it.qty)} ${esc(it.unit)}</td><td data-l="Rate">${inr(it.rate)}</td><td data-l="Amount">${inr(lineTotal(it))}</td></tr>`).join('')}`).join('')}</tbody></table></div>`).join('') || '<p class="muted">Items will appear here soon.</p>'}</section>
   <div class="qtwo"><section class="qcard"><h2>Payment schedule</h2>${t.payments.length ? `<ol class="qpay">${t.payments.map(p => `<li><span>${esc(p.name)}<small>${esc(p.pct)}%</small></span><b>${inr(p.amt)}</b></li>`).join('')}</ol>` : '<p class="muted">To be agreed.</p>'}</section>
   <section class="qcard"><h2>Summary</h2><dl class="qsum"><div><dt>Subtotal</dt><dd>${inr(t.subtotal)}</dd></div>${t.discount ? `<div class="disc"><dt>Discount${D.discountType === 'pct' ? ` (${esc(D.discount)}%)` : ''}</dt><dd>− ${inr(t.discount)}</dd></div>` : ''}${D.gstPct ? `<div><dt>GST (${esc(D.gstPct)}%)</dt><dd>${inr(t.gst)}</dd></div>` : ''}<div class="grand"><dt>${D.stage === 'estimate' ? 'Estimated total' : 'Total'}</dt><dd>${inr(t.total)}</dd></div></dl></section></div>
   ${D.terms.length ? `<section class="qcard"><h2>Terms and conditions</h2><ol class="qterms">${D.terms.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : ''}

@@ -6,7 +6,7 @@ import {checkPassword, currentAdmin, okEmail, passwordProblem, sessionCookie, se
 import {allViews, delViews, getAdmin} from './_db.js';
 import {uploadsWork} from './_files.js';
 import {mailSet, sendMail} from './_mail.js';
-const {normalize, publicView, qdocWith} = globalThis.VQ;
+const {normalize, publicView, qdocWith, cleanSections} = globalThis.VQ;
 // What the customer sees, without bookkeeping fields, to tell whether an edit is a new revision.
 const visible = d => { const {rev, updatedAt, stage, ...v} = publicView(d); return JSON.stringify(v); };
 export default async function handler(req, res) {
@@ -22,9 +22,9 @@ export default async function handler(req, res) {
     if (!me) return send(res, 401, {error: 'Please sign in again'});
     switch (b.action) {
       case 'all': {
-        const [leads, meta, contacts, projects, gallery, content, pricing, flags, quotes, qviews, qreply] = await Promise.all([hgetall('leads'), hgetall('meta'), hgetall('contacts'), hgetall('projects'), hgetall('gallery'), getJSON('content'), getJSON('pricing'), getJSON('flags'), hgetall('quotes'), allViews(), hgetall('qreply')]);
+        const [leads, meta, contacts, projects, gallery, content, pricing, flags, quotes, qviews, qreply, catalogue] = await Promise.all([hgetall('leads'), hgetall('meta'), hgetall('contacts'), hgetall('projects'), hgetall('gallery'), getJSON('content'), getJSON('pricing'), getJSON('flags'), hgetall('quotes'), allViews(), hgetall('qreply'), getJSON('catalogue')]);
         const list = o => Object.entries(o).map(([id, x]) => ({...x, id}));
-        return send(res, 200, {leads: Object.values(leads), meta, contacts: list(contacts), projects: list(projects), gallery: list(gallery), content, pricing, flags: flags || {}, quotes: list(quotes), qviews, qreply});
+        return send(res, 200, {leads: Object.values(leads), meta, contacts: list(contacts), projects: list(projects), gallery: list(gallery), content, pricing, catalogue, flags: flags || {}, quotes: list(quotes), qviews, qreply});
       }
       case 'changePassword': case 'changeEmail': {
         if (!(await limit('confirm', 'admin', 10, 900))) return send(res, 429, {error: 'Too many tries. Wait 15 minutes.'});
@@ -48,6 +48,8 @@ export default async function handler(req, res) {
         return send(res, 200, {ok: true});
       }
       case 'saveDoc': if (!['content', 'pricing'].includes(b.kind)) break; await setJSON(b.kind, b.data || {}); return send(res, 200, {ok: true});
+      // The saved list of categories and items. It holds rates, so it is never sent to the public website.
+      case 'saveCatalogue': { const catalogue = {sections: cleanSections(b.data?.sections)}; await setJSON('catalogue', catalogue); return send(res, 200, {ok: true, catalogue}); }
       case 'saveProject': await hset('projects', safeId(b.id, 'p'), b.data || {}); await setJSON('flags', {...((await getJSON('flags')) || {}), projects: true}); return send(res, 200, {ok: true});
       case 'deleteProject': await hdel('projects', String(b.id)); return send(res, 200, {ok: true});
       case 'saveMany': { // bulk save for projects or gallery photos (import samples, reorder)

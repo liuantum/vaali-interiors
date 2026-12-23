@@ -2,7 +2,7 @@
 {
 const {DEF_CONTENT, DEF_PRICING, SAMPLE_PROJECTS, SAMPLE_GALLERY, api, esc, safeUrl, inr, lakh, digits, mergeDeep, mergeContent, fmtDate, newId, $, toast, slug, byOrder, CUT} = V;
 const A = {me: null, d: null, tab: 'overview', sub: 'home', edit: null, q: null, qDirty: false, opened: new Set(), leadF: 'all', leadQ: '', open: {}, busy: false};
-let C, PR, G, GDel = new Set(), dirty = {content: false, pricing: false, gallery: false};
+let C, PR, G, GDel = new Set(), dirty = {content: false, pricing: false, gallery: false, catalogue: false};
 const clone = x => structuredClone(x);
 const get = (o, p) => p.reduce((a, k) => a?.[k], o);
 const set = (o, p, v) => { const last = p[p.length - 1]; const t = p.slice(0, -1).reduce((a, k) => a[k] ??= (typeof k === 'number' ? [] : {}), o); t[last] = v; };
@@ -15,6 +15,7 @@ const NAV = [
     ['quotes', 'Quotations', '<path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3"/>'],
     ['contacts', 'Contacts', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.6c1.900 .9 3 2.800 3 5.400"/>']]],
   ['Quotation setup', [
+    ['items', 'Categories & items', '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>'],
     ['pricing', 'Rates', '<path d="M7 5h11M7 9h11M15 5c0 5-3 7-8 7l7 8"/>'],
     ['qsetup', 'Wording & rules', '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>']]],
   ['Website', [
@@ -84,7 +85,7 @@ const QSETUP_SCHEMA = [
   ['Text on the quotation', [TA('intro', 'Opening note'), LINES('terms', 'Terms and conditions (one per line)')]],
   ['Payment schedule', [ARR('payments', 'Stages', [T('name', 'Stage', {half: 1}), NUM('pct', 'Percent of total', {half: 1})], {item: 'stage', hint: 'The percentages should add up to 100.'})]]
 ];
-const WORK = ARR('work', 'What the price includes', [T('name', 'Item', {half: 1}), NUM('share', 'Share of the price', {half: 1}), T('text', 'Detail')], {item: 'item', hint: 'These become the lines on a quotation. The price is split between them by share.'});
+const WORK = ARR('work', 'What the price includes', [T('name', 'Item', {half: 1}), NUM('share', 'Share of the price', {half: 1}), T('group', 'Sub-category (optional)', {half: 1}), T('text', 'Detail', {half: 1})], {item: 'item', hint: 'These become the lines on a quotation. The price is split between them by share.'});
 const PRICING_SCHEMA = [
   ['General', [NUM('rangePct', 'Estimate range ± %', {half: 1}), NUM('gstPct', 'GST %', {half: 1}), NUM('weeksBase', 'Base timeline (weeks)', {half: 1}), NUM('weeksPerLakh', 'Extra weeks per ₹1 lakh', {half: 1, step: .05})]],
   ['Finish levels', [ARR('finishes', 'Finishes', [T('name', 'Name', {half: 1}), NUM('mult', 'Price multiplier', {half: 1, step: .05}), T('note', 'Short note'), T('id', 'Code', {half: 1, code: 1})], {item: 'finish'})]],
@@ -127,7 +128,7 @@ function fieldHTML(f, base, obj, root) {
   }
 }
 const groupsHTML = (groups, base, obj, root) => groups.map(([g, fs]) => `<section class="panel"><h3>${esc(g)}</h3><div class="grid">${fs.map(f => fieldHTML(f, base, obj, root)).join('')}</div></section>`).join('');
-const ROOTS = {content: () => C, pricing: () => PR, edit: () => A.edit, quote: () => A.q};
+const ROOTS = {content: () => C, pricing: () => PR, edit: () => A.edit, quote: () => A.q, catalogue: () => A.cat};
 const markDirty = root => { if (root === 'edit') A.editDirty = true; else if (root === 'quote') A.qDirty = true; else dirty[root] = true; saveBar(); };
 
 /* ---------- upload ---------- */
@@ -206,18 +207,18 @@ function shell(inner) {
 const newLeads = () => (A.d?.leads || []).filter(l => (A.d.meta[l.id]?.status || 'new') === 'new').length;
 function saveBar() {
   const b = $('savebar'); if (!b) return;
-  const k = A.edit ? 'edit' : A.q ? 'quote' : A.tab === 'pricing' ? 'pricing' : A.tab === 'gallery' ? 'gallery' : ['pages', 'site', 'qsetup'].includes(A.tab) ? 'content' : '';
+  const k = A.edit ? 'edit' : A.q ? 'quote' : A.tab === 'pricing' ? 'pricing' : A.tab === 'gallery' ? 'gallery' : A.tab === 'items' ? 'catalogue' : ['pages', 'site', 'qsetup'].includes(A.tab) ? 'content' : '';
   const on = k === 'edit' ? A.editDirty : k === 'quote' ? A.qDirty : dirty[k];
   b.hidden = !on;
   if (on) b.innerHTML = `<span>You have unsaved changes</span><button class="btn sm ghost" data-discard="${k}">Discard</button><button class="btn sm" data-save="${k}">${k === 'edit' ? 'Save project' : k === 'quote' ? 'Save quotation' : 'Save changes'}</button>`;
 }
 function render() {
   if (!A.me?.admin || resetToken()) return loginView();
-  const R = {overview, leads, quotes: Q.view, contacts, projects, gallery, pages, site, pricing, qsetup, account};
+  const R = {overview, leads, quotes: Q.view, items: Q.listView, contacts, projects, gallery, pages, site, pricing, qsetup, account};
   shell(A.edit ? projectEditor() : A.q ? Q.editor() : R[A.tab]());
   if (A.tab === 'account') bindAccount();
 }
-const unsaved = () => dirty.content || dirty.pricing || dirty.gallery || A.editDirty || A.qDirty;
+const unsaved = () => dirty.content || dirty.pricing || dirty.gallery || dirty.catalogue || A.editDirty || A.qDirty;
 const warnUnsaved = async () => !unsaved() || await ask('You have unsaved changes. Leave without saving?', 'Leave');
 
 /* ---------- login ---------- */
@@ -453,6 +454,7 @@ function bind() {
       try {
         if (d.save === 'edit') await saveProject();
         else if (d.save === 'quote') await Q.save();
+        else if (d.save === 'catalogue') { await Q.saveList(A.cat); dirty.catalogue = false; toast('List saved. You can pick from it in any quotation.'); render(); }
         else if (d.save === 'gallery') await saveGallery();
         else if (d.save === 'content') { await call('saveDoc', {kind: 'content', data: C}); A.d.content = clone(C); dirty.content = false; toast('Saved. The website shows it now.'); render(); }
         else if (d.save === 'pricing') { PR = normPricing(PR); await call('saveDoc', {kind: 'pricing', data: PR}); A.d.pricing = clone(PR); dirty.pricing = false; toast('Prices saved. New quotes use them now.'); render(); }
@@ -540,7 +542,7 @@ function findField(path) {
 }
 const blank = fields => Object.fromEntries(fields.map(f => [f.key, f.type === 'number' ? 0 : f.type === 'roommap' ? {} : f.type === 'select' ? ((typeof f.options === 'function' ? f.options() : f.options)[0]?.[0] || '') : '']));
 function keepScroll(fn) { const y = scrollY; fn(); scrollTo(0, y); }
-function resetDirty() { C = mergeContent(A.d.content); PR = mergeDeep(DEF_PRICING, A.d.pricing); fillWork(PR); G = clone(gSample() ? SAMPLE_GALLERY : [...A.d.gallery].sort(byOrder)); GDel.clear(); dirty = {content: false, pricing: false, gallery: false}; A.edit = null; A.editDirty = false; A.q = null; A.qDirty = false; }
+function resetDirty() { C = mergeContent(A.d.content); PR = mergeDeep(DEF_PRICING, A.d.pricing); fillWork(PR); G = clone(gSample() ? SAMPLE_GALLERY : [...A.d.gallery].sort(byOrder)); GDel.clear(); A.cat = clone(A.d.catalogue || VQ.listFromRates(PR)); dirty = {content: false, pricing: false, gallery: false, catalogue: false}; A.edit = null; A.editDirty = false; A.q = null; A.qDirty = false; }
 // Rates saved before quotations existed have no breakdown yet; start them from the defaults.
 function fillWork(p) { for (const k of ['rooms', 'commercial']) for (const x of p[k]) x.work ??= clone(DEF_PRICING[k].find(d => d.id === x.id)?.work || []); }
 
