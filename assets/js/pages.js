@@ -39,13 +39,15 @@ const renovation = (cls = '', id = '') => { const k = P('construction'); return 
   </div></section>`; };
 
 /* ---------- home ---------- */
+// "Value | Assurance | ...": each word on its own, so its first letter can stand out and spell VAALI.
+const valuesLine = t => String(t || '').includes('|') ? `<span class="vwords">${t.split('|').map(w => `<span>${esc(w.trim())}</span>`).join('<i>|</i>')}</span>` : esc(t);
 function home() {
   const h = P('home'), c = C();
   const projs = [...S.projects.filter(p => p.featured), ...S.projects.filter(p => !p.featured)].slice(0, 3);
   const gal = S.gallery.slice(0, 6);
   return `
   <section class="hero"><div class="wrap">
-    <div class="rv"><div class="label">${esc(h.heroLabel)}</div>${title(h.heroTitle1, h.heroTitle2, 'h1').replace('<h1>', '<h1>').replace(' <em>', '<br><em>')}
+    <div class="rv"><div class="label herovals">${valuesLine(h.heroLabel)}</div>${title(h.heroTitle1, h.heroTitle2, 'h1').replace('<h1>', '<h1>').replace(' <em>', '<br><em>')}
       <p class="lead">${esc(h.heroText)}</p>
       <div class="actions"><a class="btn" href="/quote">Get an instant quote <span class="dot">→</span></a><a class="btn ghost" href="/projects">See our work</a></div>
       <div class="chips">${(h.heroChips || []).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div></div>

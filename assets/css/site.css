@@ -115,6 +115,10 @@ html[data-theme=dark] img.on-dark{display:block}
 /* hero */
 .hero{padding:30px 0 100px;overflow:hidden;position:relative}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:30px;align-items:center}
+.vwords{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;font-size:14px}
+.vwords span{display:inline-block}
+.vwords span::first-letter{font-size:1.65em;font-weight:700;line-height:1;color:var(--brass)}
+.vwords i{font-style:normal;opacity:.4}
 .hero h1{font-size:clamp(48px,5.3vw,80px)}
 .hero p.lead{font-size:18.5px;color:var(--ink2);max-width:46ch;margin:26px 0 34px}
 .actions{display:flex;flex-wrap:wrap;gap:12px}
@@ -474,6 +478,8 @@ html[data-theme=dark] .theme .moon{display:block}
   .logo .name img{height:21px}
   .flogo{grid-column:1/-1}
   .hero{padding:14px 0 56px}
+  .herovals::before{display:none}
+  .vwords{gap:0 clamp(3px,1.4vw,9px);font-size:clamp(10.5px,3.15vw,14px);letter-spacing:0}
   .hero h1{font-size:clamp(46px,12.5vw,72px)}
   .hero p.lead{font-size:17px;margin:20px 0 26px}
   .chips{margin-top:26px}
