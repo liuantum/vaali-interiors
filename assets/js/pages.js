@@ -9,18 +9,9 @@ const lines = v => String(v || '').split('\n').map(x => x.trim()).filter(Boolean
 const ticks = v => `<ul class="inc">${lines(v).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
 const visit = type => '/contact' + (type ? '?type=' + encodeURIComponent(type) : '');
 const minFinish = () => S.pricing.finishes[0]?.mult || 1;
-function startingFrom(key) {
-  const pr = S.pricing, f = pr.finishes[0];
-  if (!f) return '';
-  if (key === 'design') { const s = pr.scopes.find(s => s.type === 'sqft'); return s ? inr(s.rate) + ' / sq ft' : ''; }
-  if (key === 'commercial') { const m = Math.min(...pr.commercial.map(c => c.rate)); return isFinite(m) ? inr(m * f.mult) + ' / sq ft' : ''; }
-  if (key === 'home') { const h = pr.homes[0]; return h ? lakh(calcQuote({mode: 'home', rooms: h.rooms, area: h.area, finish: f.id, scope: pr.scopes.find(s => s.type !== 'sqft')?.id, addons: []}, pr).total) : ''; }
-  const r = pr.rooms.find(r => r.id === key);
-  return r ? lakh(r.base * f.mult) : '';
-}
 const coverOf = p => safeUrl(p.cover) || safeUrl(p.gallery?.[0]?.url) || '';
 const projCard = p => `<a class="pcard rv tilt" href="/project?id=${encodeURIComponent(p.id)}"><div class="ph">${img(coverOf(p), p.title)}</div>${p.category ? `<span class="tag glass">${esc(p.category)}</span>` : ''}<div class="info glass"><h3>${esc(p.title)}</h3><div class="meta">${[p.location, p.area && Number(p.area).toLocaleString('en-IN') + ' sq ft', p.year].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div></div></a>`;
-const svcCard = (s, i) => { const from = startingFrom(s.quote); return `<a class="scard rv tilt" href="/services#${esc(slug(s.name))}"><div class="ph">${img(s.image, s.name)}<span class="num glass">${String(i + 1).padStart(2, '0')}</span></div><div class="tx"><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p>${from ? `<div class="from">From <b>${esc(from)}</b></div>` : ''}<span class="textlink">Explore →</span></div></a>`; };
+const svcCard = (s, i) => `<a class="scard rv tilt" href="/services#${esc(slug(s.name))}"><div class="ph">${img(s.image, s.name)}<span class="num glass">${String(i + 1).padStart(2, '0')}</span></div><div class="tx"><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p><span class="textlink">Explore →</span></div></a>`;
 const steps = (list = C().process) => `<ol class="steps rv">${(list || []).map((s, i) => `<li><div class="node">${i + 1}</div><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p></li>`).join('')}</ol>`;
 const mats = () => `<div class="mats rv">${(C().materials || []).map(m => `<div class="mat tilt"><div class="sw tx-${esc(m.tx || 'linen')}"></div><div class="t"><b>${esc(m.name)}</b><span>${esc(m.text)}</span></div></div>`).join('')}</div>`;
 const quotesBlock = () => { const t = (C().testimonials || []).filter(x => x.quote); return t.length ? `<section class="band"><div class="wrap"><div class="head rv"><div><div class="label">Client words</div>${title('Homes that', 'feel right')}</div></div><div class="quotes">${t.map(x => `<figure class="tq rv"><blockquote>“${esc(x.quote)}”</blockquote><cite>${esc(x.name)}${x.place ? ', ' + esc(x.place) : ''}</cite></figure>`).join('')}</div></div></section>` : ''; };
@@ -126,11 +117,10 @@ function services() {
   return `${phead('services', CUT.living, 'Services')}
   <section class="band" style="padding-top:10px"><div class="wrap">
     <div class="filters rv" style="margin-bottom:30px">${items.map(s => `<a class="chip" href="#${esc(slug(s.name))}" style="text-decoration:none">${esc(s.name)}</a>`).join('')}</div>
-    ${items.map((s, i) => { const from = startingFrom(s.quote); const inc = /\n/.test(s.includes || '') ? lines(s.includes) : String(s.includes || '').split(',').map(x => x.trim()).filter(Boolean); return `<article class="sdetail" id="${esc(slug(s.name))}">
+    ${items.map((s, i) => { const inc = /\n/.test(s.includes || '') ? lines(s.includes) : String(s.includes || '').split(',').map(x => x.trim()).filter(Boolean); return `<article class="sdetail" id="${esc(slug(s.name))}">
       ${V.isCut(s.image) ? `<div class="bigcut rv">${img(s.image, s.name)}</div>` : `<div class="simg rv"><div class="ph">${img(s.image, s.name)}</div>${safeUrl(s.cutout) ? `<img class="cut float" src="${esc(s.cutout)}" alt="" aria-hidden="true">` : ''}</div>`}
       <div class="rv"><div class="label">Service ${String(i + 1).padStart(2, '0')}</div><h2 style="font-size:clamp(34px,4vw,54px)">${esc(s.name)}</h2><p class="big" style="margin-top:18px">${esc(s.text)}</p>
       ${s.details ? `<p class="muted">${esc(s.details)}</p>` : ''}${inc.length ? `<ul class="inc">${inc.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-      ${from ? `<p class="muted">Starting from <b style="color:var(--ink)">${esc(from)}</b></p>` : ''}
       <div class="actions">${s.quote ? `<a class="btn" href="/quote?preset=${encodeURIComponent(s.quote)}">Estimate this</a>` : `<a class="btn" href="${esc(visit(s.name))}">Book a site visit</a>`}${/^\/[\w#-]/.test(s.link || '') ? `<a class="btn ghost" href="${esc(s.link)}">See how it works</a>` : `<a class="btn ghost" href="${esc(visit(s.name))}">Ask a question</a>`}</div></div></article>`; }).join('')}
   </div></section>
   <section class="band alt"><div class="wrap"><div class="head rv"><div><div class="label">Process</div>${title('From first meeting', 'to keys in hand')}</div></div>${steps()}</div></section>
