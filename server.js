@@ -10,6 +10,7 @@ import password from './api/password.js';
 import quotation from './api/quotation.js';
 import site from './api/site.js';
 import upload from './api/upload.js';
+import {hasStore, storeWorks} from './api/_db.js';
 import {uploadDir} from './api/_files.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -43,4 +44,9 @@ app.use((req, res) => page(res, '404', 404));
 app.use((err, req, res, next) => { console.error(err.message); if (!res.headersSent) res.status(err.status || 500).type('txt').send('Something went wrong'); });
 
 const port = process.env.PORT || 3000;
-app.listen(port, () => console.log('Vaali website running on port ' + port));
+app.listen(port, async () => {
+  console.log('Vaali website running on port ' + port);
+  // Connects at startup, so Hostinger's runtime logs show whether the database works. Errors are logged by _db.js.
+  if (!hasStore()) console.log('MySQL is not connected: DATABASE_URL is missing');
+  else if (await storeWorks()) console.log('Connected to MySQL');
+});
