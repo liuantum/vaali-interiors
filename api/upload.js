@@ -1,12 +1,13 @@
 // POST /api/upload (raw image body): stores a photo in MySQL, because Hostinger replaces the app's files on every deploy.
 import crypto from 'node:crypto';
 import {savePhoto} from './_db.js';
-import {hasStore, send, isAdmin} from './_lib.js';
+import {hasStore, send} from './_lib.js';
+import {currentAdmin} from './_account.js';
 const MAX = 8e6;
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, {error: 'Use POST'});
-  if (!isAdmin(req)) return send(res, 401, {error: 'Please sign in again'});
   if (!hasStore()) return send(res, 503, {error: 'Connect the MySQL database to upload photos'});
+  if (!(await currentAdmin(req).catch(() => null))) return send(res, 401, {error: 'Please sign in again'});
   const type = String(req.headers['content-type'] || '');
   if (!/^image\/(jpeg|png|webp|gif)$/.test(type)) return send(res, 415, {error: 'Upload a JPEG, PNG, WebP or GIF image'});
   const chunks = []; let size = 0;

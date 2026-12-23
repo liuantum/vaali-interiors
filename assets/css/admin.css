@@ -323,3 +323,12 @@ html[data-theme=dark] .qmore .dng{color:#F0A497}
   .qpayr{grid-template-columns:minmax(0,1fr) 82px 34px}.qpayr>b{display:none}
   .mini button{width:40px;height:40px}
 }
+/* password fields */
+.pwbox{position:relative}
+.pwbox input{padding-right:68px}
+.pwbox button{border:0;background:none;cursor:pointer;position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:8px 10px;font-size:13px;color:var(--muted);border-radius:10px}
+.pwbox button:hover{color:var(--ink)}
+.btn.wide{width:100%}
+.linkbtn{border:0;background:none;color:inherit;cursor:pointer;display:block;margin-top:4px;padding:6px 0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+form.panel .hint{margin:12px 0 0}
+form.panel .formnote:empty{display:none}

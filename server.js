@@ -6,6 +6,7 @@ import admin from './api/admin.js';
 import lead from './api/lead.js';
 import login from './api/login.js';
 import logout from './api/logout.js';
+import password from './api/password.js';
 import photo from './api/photo.js';
 import quotation from './api/quotation.js';
 import site from './api/site.js';
@@ -19,7 +20,7 @@ app.use((req, res, next) => {
   next();
 });
 
-const api = {admin, lead, login, logout, quotation, site, upload};
+const api = {admin, lead, login, logout, password, quotation, site, upload};
 for (const [name, handler] of Object.entries(api)) app.all('/api/' + name, handler);
 app.get('/api/photo/:id', photo);
 app.use('/api', (req, res) => res.status(404).json({error: 'Not found'}));

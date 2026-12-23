@@ -21,7 +21,9 @@ const NAV = [
     ['projects', 'Projects', '<rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="14" y="4" width="6" height="5" rx="1.5"/><rect x="14" y="12" width="6" height="8" rx="1.5"/><rect x="4" y="16" width="7" height="4" rx="1.5"/>'],
     ['gallery', 'Gallery', '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M4 16l4.500-4.500 4 4 3-3L20 17"/><circle cx="15.500" cy="9" r="1.300"/>'],
     ['pages', 'Page content', '<path d="M5 5h14M5 10h14M5 15h9M5 19h6"/>'],
-    ['site', 'Site settings', '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>']]]
+    ['site', 'Site settings', '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>']]],
+  ['Account', [
+    ['account', 'Login & security', '<rect x="5" y="10.500" width="14" height="10" rx="2"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3M12 14.500v2"/>']]]
 ];
 
 /* ---------- schemas ---------- */
@@ -198,29 +200,61 @@ function saveBar() {
   if (on) b.innerHTML = `<span>You have unsaved changes</span><button class="btn sm ghost" data-discard="${k}">Discard</button><button class="btn sm" data-save="${k}">${k === 'edit' ? 'Save project' : k === 'quote' ? 'Save quotation' : 'Save changes'}</button>`;
 }
 function render() {
-  if (!A.me?.admin) return loginView();
-  const R = {overview, leads, quotes: Q.view, contacts, projects, gallery, pages, site, pricing, qsetup};
+  if (!A.me?.admin || resetToken()) return loginView();
+  const R = {overview, leads, quotes: Q.view, contacts, projects, gallery, pages, site, pricing, qsetup, account};
   shell(A.edit ? projectEditor() : A.q ? Q.editor() : R[A.tab]());
+  if (A.tab === 'account') bindAccount();
 }
 const unsaved = () => dirty.content || dirty.pricing || dirty.gallery || A.editDirty || A.qDirty;
 const warnUnsaved = async () => !unsaved() || await ask('You have unsaved changes. Leave without saving?', 'Leave');
 
 /* ---------- login ---------- */
-function loginView() {
-  const m = A.me || {};
-  document.body.classList.add('lg');
-  $('app').innerHTML = `<div class="login"><div class="ltheme">${V.themeBtn()}</div><div class="lcard"><img class="lcut" src="${CUT.chair}" alt=""><div class="logo">${V.logoHTML(C)}</div>
-    ${!m.passwordSet ? `<h1>Set up <em>admin</em></h1><p>Add an environment variable named <code>ADMIN_PASSWORD</code> in Hostinger (your website › Environment variables), then restart the app. You'll sign in here with that password.</p>${setupList()}`
-    : `<h1>Welcome <em>back</em></h1><p class="muted">Sign in to manage projects, photos, page content and enquiries.</p>
-    <form id="lform"><div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div><button class="btn" style="width:100%">Sign in</button><div class="formnote" id="lnote" role="status"></div></form>`}
-    <a class="muted back" href="/">← Back to website</a></div></div>`;
-  $('lform')?.addEventListener('submit', async e => {
-    e.preventDefault(); const n = $('lnote'); n.className = 'formnote'; n.textContent = 'Signing in…';
-    try { await api('login', {password: $('pw').value}); $('pw').value = ''; await boot(); } catch (er) { n.className = 'formnote err'; n.textContent = er.message; }
+const pwField = (id, label, auto, o = {}) => `<div class="field ${o.half ? 'half' : ''}"><label for="${id}">${label}</label><div class="pwbox"><input id="${id}" type="password" autocomplete="${auto}" ${auto === 'new-password' ? 'minlength="10"' : ''} maxlength="200" required><button type="button" data-eye="${id}" aria-label="Show password" aria-pressed="false">Show</button></div></div>`;
+const emailField = (id, label, v = '', half = 0) => `<div class="field ${half ? 'half' : ''}"><label for="${id}">${label}</label><input id="${id}" type="email" autocomplete="username" value="${esc(v)}" maxlength="190" required></div>`;
+// Runs a small form: shows progress, then the server's message if it fails.
+function onForm(id, busy, run) {
+  $(id)?.addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, n = f.querySelector('.formnote'), b = f.querySelector('.btn:not([type=button])');
+    n.className = 'formnote'; n.textContent = busy; b.disabled = true;
+    try { await run(n); } catch (er) { n.className = 'formnote err'; n.textContent = er.message; } finally { b.disabled = false; }
   });
 }
+const NOTE = '<div class="formnote" role="status"></div>';
+const twice = (a, b) => { if ($(a).value !== $(b).value) throw new Error('The two new passwords are not the same'); return $(a).value; };
+const resetToken = () => (/^#reset=([\w-]+)$/.exec(location.hash) || [])[1];
+const clearToken = () => history.replaceState(null, '', location.pathname);
+function loginView() {
+  const m = A.me || {}, token = resetToken();
+  document.body.classList.add('lg');
+  let view;
+  if (m.offline) view = '<h1>Can\'t <em>connect</em></h1><p>The website server is not answering. Check your internet connection and reload the page.</p>';
+  else if (!m.storage || (!m.account && !m.setupPassword)) view = `<h1>Set up <em>admin</em></h1><p>Finish these steps in Hostinger and restart the app. If this worked before, the database may be briefly unavailable, so reload in a minute.</p>${setupList()}`;
+  else if (token) view = `<h1>New <em>password</em></h1><p class="muted">Choose a new password, at least 10 characters. Other devices will be signed out.</p>
+    <form id="rform">${pwField('np', 'New password', 'new-password')}${pwField('np2', 'New password again', 'new-password')}<button class="btn wide">Save and sign in</button>${NOTE}</form><button type="button" class="linkbtn" data-lview="forgot">Send me a new link</button>`;
+  else if (A.lview === 'forgot') view = `<h1>Forgot <em>password</em></h1>${m.mail ? `<p class="muted">Enter your admin email and we'll send you a link to choose a new password.</p>
+    <form id="fform">${emailField('fe', 'Email')}<button class="btn wide">Send reset link</button>${NOTE}</form>` : '<p>Reset emails are not set up yet. In Hostinger, add the <code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code> and <code>SMTP_PASSWORD</code> environment variables and restart the app.</p>'}<button type="button" class="linkbtn" data-lview="">Back to sign in</button>`;
+  else view = `<h1>${m.account ? 'Welcome <em>back</em>' : 'First <em>sign-in</em>'}</h1><p class="muted">${m.account ? 'Sign in to manage projects, photos, quotations and enquiries.' : 'Enter the email you want to sign in with, and the ADMIN_PASSWORD you set in Hostinger. Password reset links will go to this email.'}</p>
+    <form id="lform">${emailField('em', 'Email')}${pwField('pw', 'Password', 'current-password')}<button class="btn wide">${m.account ? 'Sign in' : 'Create my admin account'}</button>${NOTE}</form>${m.account ? '<button type="button" class="linkbtn" data-lview="forgot">Forgot password?</button>' : ''}`;
+  $('app').innerHTML = `<div class="login"><div class="ltheme">${V.themeBtn()}</div><div class="lcard"><img class="lcut" src="${CUT.chair}" alt=""><div class="logo">${V.logoHTML(C)}</div>${view}<a class="muted back" href="/">← Back to website</a></div></div>`;
+  onForm('lform', 'Signing in…', async () => { await api('login', {email: $('em').value, password: $('pw').value}); await boot(); });
+  onForm('fform', 'Sending…', async n => { await api('password', {action: 'forgot', email: $('fe').value}); n.className = 'formnote ok'; n.textContent = 'If that is the admin email, a link is on its way. It works for 30 minutes. Check spam too.'; });
+  onForm('rform', 'Saving…', async () => { await api('password', {action: 'reset', token, password: twice('np', 'np2')}); clearToken(); A.lview = ''; await boot(); toast('Password changed. You are signed in.'); });
+}
 const setupList = () => { const m = A.me || {}; const row = (ok, t, h) => `<li class="${ok ? 'ok' : ''}"><b>${ok ? '✓' : '○'}</b><div><span>${t}</span>${ok ? '' : `<small>${h}</small>`}</div></li>`;
-  return `<ul class="setup">${row(m.passwordSet, 'Admin password', 'In Hostinger, open Environment variables, add ADMIN_PASSWORD, then restart the app.')}${row(m.storage, 'MySQL database', 'In Hostinger, open Databases, create a Hostinger MySQL database and add it to this app. Photos are stored there too.')}</ul>`; };
+  return `<ul class="setup">${row(m.storage, 'MySQL database', 'In Hostinger, open Databases, create a Hostinger MySQL database and add it to this app.')}${row(m.account || m.setupPassword, 'First password', 'In Hostinger, open Environment variables and add ADMIN_PASSWORD. You use it once, to create your admin account.')}${row(m.mail, 'Password reset emails', 'In Hostinger, open Environment variables and add SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD.')}</ul>`; };
+
+/* ---------- login & security ---------- */
+function account() {
+  const m = A.me;
+  return `<div class="ph"><div><h1>Login & security</h1><p class="sub">Signed in as ${esc(m.email)}</p></div></div>
+    <form class="panel" id="pwform"><h3>Change password</h3><div class="grid">${pwField('cp', 'Current password', 'current-password')}${pwField('np', 'New password (10 characters or more)', 'new-password', {half: 1})}${pwField('np2', 'New password again', 'new-password', {half: 1})}</div><button class="btn sm">Change password</button><p class="hint">You stay signed in here. Every other device is signed out.</p>${NOTE}</form>
+    <form class="panel" id="emform"><h3>Sign-in email</h3><div class="grid">${emailField('ne', 'Email for signing in and reset links', m.email, 1)}${pwField('ep', 'Current password', 'current-password', {half: 1})}</div><button class="btn sm">Change email</button>${NOTE}</form>
+    <section class="panel"><h3>Password reset emails</h3>${m.mail ? `<p class="muted">Send yourself a test to be sure “Forgot password” will reach you.</p><button type="button" class="btn sm ghost" id="mtest">Send a test email</button>` : '<p class="muted">Not set up yet, so “Forgot password” cannot work. In Hostinger, open Environment variables, add SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD, then restart the app.</p>'}</section>`;
+}
+function bindAccount() {
+  onForm('pwform', 'Saving…', async () => { await api('admin', {action: 'changePassword', current: $('cp').value, password: twice('np', 'np2')}); render(); toast('Password changed.'); });
+  onForm('emform', 'Saving…', async () => { A.me.email = (await api('admin', {action: 'changeEmail', current: $('ep').value, email: $('ne').value})).email; render(); toast('Email changed. Use it next time you sign in.'); });
+}
 
 /* ---------- overview ---------- */
 const stOf = l => A.d.meta[l.id]?.status || 'new';
@@ -231,7 +265,7 @@ function overview() {
   const quote = (d, why) => `<button class="lrow" data-qopen="${esc(d.id)}"><div><b>${esc(d.customer.name)}</b><span class="muted">${why} · ${inr(Q.totals(d).total)}</span></div>${Q.chip(d)}</button>`;
   const due = L.filter(l => { const m = A.d.meta[l.id]; return m?.follow && m.follow <= today && !['won', 'lost'].includes(m.status); });
   const todo = [...by('changes').map(d => quote(d, 'Asked for changes')), ...by('review').map(d => quote(d, 'Check and confirm')), ...due.map(l => `<button class="lrow" data-openlead="${esc(l.id)}"><div><b>${esc(l.name)}</b><span class="muted">Follow up${A.d.meta[l.id].follow < today ? ', overdue' : ' today'}</span></div><span class="st">Call</span></button>`)];
-  const ready = A.me.passwordSet && A.me.storage && A.me.uploads;
+  const ready = A.me.storage && A.me.mail;
   return `<div class="ph"><div><h1>Overview</h1><p class="sub">What needs you today, and how quotations are doing.</p></div><button class="btn sm" id="qnew">+ New quotation</button></div>
     <div class="stats4">${card(newLeads(), 'New enquiries', 'not contacted yet', 'leads')}${card(by('review').length + by('changes').length, 'To review', 'quotations', 'quotes')}${card(lakh(sum(open)), 'Awaiting reply', open.length + ' quotation' + (open.length === 1 ? '' : 's'), 'quotes')}${card(lakh(sum(won)), 'Accepted', won.length + ' quotation' + (won.length === 1 ? '' : 's'), 'quotes')}</div>
     ${ready ? '' : `<section class="panel"><h3>Finish setting up</h3>${setupList()}</section>`}
@@ -387,8 +421,11 @@ function bind() {
     if (A.me?.admin && await Q.click(b)) return;
     if (d.tab) { if (!await warnUnsaved()) return; resetDirty(); A.tab = d.tab; A.edit = null; render(); scrollTo(0, 0); return; }
     if (d.goto) { if (!await warnUnsaved()) return; resetDirty(); A.tab = 'pages'; A.sub = d.goto; render(); return; }
+    if (d.lview !== undefined) { A.lview = d.lview; if (resetToken()) clearToken(); render(); return; }
+    if (d.eye) { const i = $(d.eye), show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', show); b.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); return; }
+    if (b.id === 'mtest') { b.disabled = true; toast('Sending…'); try { await call('testMail'); toast('Test email sent to ' + A.me.email + '.'); } catch {} finally { b.disabled = false; } return; }
     if (d.sub) { A.sub = d.sub; render(); return; }
-    if (b.id === 'logout') { if (!await warnUnsaved()) return; await api('logout', {}).catch(() => {}); A.me.admin = false; resetDirty(); render(); return; }
+    if (b.id === 'logout') { if (!await warnUnsaved()) return; await api('logout', {}).catch(() => {}); A.me.admin = false; A.tab = 'overview'; resetDirty(); render(); return; }
     // generic array editing
     if (d.add || d.del !== undefined || d.mv) {
       const root = d.add || d.root, obj = ROOTS[root](), path = JSON.parse(d.path), arr = get(obj, path) || [];
@@ -496,10 +533,9 @@ function resetDirty() { C = mergeContent(A.d.content); PR = mergeDeep(DEF_PRICIN
 function fillWork(p) { for (const k of ['rooms', 'commercial']) for (const x of p[k]) x.work ??= clone(DEF_PRICING[k].find(d => d.id === x.id)?.work || []); }
 
 async function boot() {
-  try { A.me = await api('admin', {action: 'me'}); } catch { A.me = {admin: false, passwordSet: false}; }
+  try { A.me = await api('admin', {action: 'me'}); } catch { A.me = {admin: false, offline: true}; }
   C = C || clone(DEF_CONTENT);
   if (A.me.admin) {
-    if (!A.me.storage) { document.body.classList.remove('lg'); $('app').innerHTML = `<div class="login"><div class="lcard"><h1>Connect <em>storage</em></h1><p>You're signed in. In Hostinger, open Databases, create a Hostinger MySQL database and add it to this app, so projects, photos and enquiries can be saved.</p>${setupList()}<button class="btn ghost sm" id="logout">Sign out</button></div></div>`; $('logout').onclick = async () => { await api('logout', {}); location.reload(); }; return; }
     try { A.d = await call('all'); } catch { return; }
     A.d.flags = A.d.flags || {}; A.d.quotes ||= [];
     document.body.classList.remove('lg');
@@ -509,5 +545,6 @@ async function boot() {
 }
 const Q = VAdminQuotes({A, call, render, keepScroll, markDirty, ask, dialog, fieldHTML, prices: () => PR, content: () => C});
 bind();
+addEventListener('hashchange', () => { if (resetToken()) render(); });
 boot();
 }

@@ -1,5 +1,5 @@
 // MySQL storage. Everything is kept as JSON records grouped by kind (leads, quotes, projects…),
-// plus one table for uploaded photos. Both tables are created on first use.
+// plus a table for uploaded photos and one for the admin account. The tables are created on first use.
 import mysql from 'mysql2/promise';
 
 const env = process.env;
@@ -16,6 +16,7 @@ function open() {
   ready ||= (async () => {
     await pool.query('CREATE TABLE IF NOT EXISTS vaali_records (kind VARCHAR(40) NOT NULL, id VARCHAR(190) NOT NULL, data LONGTEXT NOT NULL, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, PRIMARY KEY (kind, id)) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin');
     await pool.query('CREATE TABLE IF NOT EXISTS vaali_photos (id CHAR(36) NOT NULL PRIMARY KEY, type VARCHAR(40) NOT NULL, data MEDIUMBLOB NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin');
+    await pool.query('CREATE TABLE IF NOT EXISTS vaali_admins (id TINYINT UNSIGNED NOT NULL PRIMARY KEY, email VARCHAR(190) NOT NULL, password_hash VARCHAR(255) NOT NULL, session_key CHAR(64) NOT NULL, reset_hash CHAR(64) NULL, reset_expires BIGINT NULL, site_url VARCHAR(255) NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin');
   })().catch(e => { ready = null; console.error('Database:', e.code || '', e.message); throw e; });
   return ready;
 }
@@ -47,3 +48,8 @@ export const clearOld = (kind, seconds) => run('DELETE FROM vaali_records WHERE 
 
 export const savePhoto = (id, type, data) => run('INSERT INTO vaali_photos (id, type, data) VALUES (?, ?, ?)', [id, type, data]);
 export const getPhoto = async id => (await run('SELECT type, data FROM vaali_photos WHERE id = ?', [id]))[0] || null;
+
+// The admin account is always row 1, so two first sign-ins at once cannot create two accounts.
+export const getAdmin = async () => (await run('SELECT * FROM vaali_admins WHERE id = 1'))[0] || null;
+export const addAdmin = (email, hash, key) => run('INSERT IGNORE INTO vaali_admins (id, email, password_hash, session_key) VALUES (1, ?, ?, ?)', [email, hash, key]);
+export const updateAdmin = fields => run('UPDATE vaali_admins SET ? WHERE id = 1', [fields]);

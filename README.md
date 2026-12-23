@@ -32,13 +32,18 @@ Multi-page, light-theme website with an instant quotation and a full admin. Plai
 - `assets/img/brand/` logo artwork (light and dark versions) and browser icons
 - `assets/img/cutouts/` background-removed furniture and plant cutouts (from Unsplash photos)
 - `server.js` web server and page routes
-- `api/` site, lead, quotation, login, logout, admin, upload, photo (`api/_db.js` MySQL storage, `api/_lib.js` shared helpers)
+- `api/` site, lead, quotation, login, logout, password, admin, upload, photo (`api/_db.js` MySQL storage, `api/_account.js` admin account and sessions, `api/_mail.js` SMTP email, `api/_lib.js` shared helpers)
 
 ## Hostinger setup
 1. Add the site as a Node.js app (upload the ZIP or connect the GitHub repo). Framework: Express, Node 22, entry file `server.js`, package manager npm, build command and output directory empty.
 2. Databases: create a **Hostinger MySQL** database and choose **Add to app**. Hostinger adds `DATABASE_URL`. (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` and `DB_NAME` also work; use `127.0.0.1` as the host.)
-3. Environment variables: `ADMIN_PASSWORD` (long and unique) and `SESSION_SECRET` (any long random text). Restart the app.
-4. Open `/admin`. The tables `vaali_records` and `vaali_photos` are created automatically.
+3. Environment variables, then restart the app:
+   - `ADMIN_PASSWORD`: used only for the first sign-in. After that the password lives (hashed) in the `vaali_admins` table and this variable can be removed.
+   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`: the mailbox that sends password reset links. Port 465 uses SSL, other ports STARTTLS. Gmail: `smtp.gmail.com`, `465`, with a Google app password. Hostinger Email: `smtp.hostinger.com`, `465`. `SMTP_FROM` is optional.
+   - Optional: `SESSION_SECRET` (extra random text for signing sessions) and `SITE_URL` (such as `https://example.com`, used in reset links; otherwise the address the admin last signed in from).
+4. Open `/admin` and sign in with your email and `ADMIN_PASSWORD`. That creates the admin account. Change the password or email, and send a test email, under **Login & security**. The tables are created automatically.
+
+Locked out with no working email: in phpMyAdmin, delete the row in `vaali_admins`, set `ADMIN_PASSWORD`, restart, and sign in again. Nothing else is lost.
 
 Uploaded photos are stored in MySQL, because Hostinger replaces the app's files on every deploy.
 
