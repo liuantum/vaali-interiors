@@ -11,7 +11,20 @@ const visit = type => '/contact' + (type ? '?type=' + encodeURIComponent(type) :
 const minFinish = () => S.pricing.finishes[0]?.mult || 1;
 const coverOf = p => safeUrl(p.cover) || safeUrl(p.gallery?.[0]?.url) || '';
 const projCard = p => `<a class="pcard rv tilt" href="/project?id=${encodeURIComponent(p.id)}"><div class="ph">${img(coverOf(p), p.title)}</div>${p.category ? `<span class="tag glass">${esc(p.category)}</span>` : ''}<div class="info glass"><h3>${esc(p.title)}</h3><div class="meta">${[p.location, p.area && Number(p.area).toLocaleString('en-IN') + ' sq ft', p.year].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div></div></a>`;
-const svcCard = (s, i) => `<a class="scard rv tilt" href="/services#${esc(slug(s.name))}"><div class="ph">${img(s.image, s.name)}<span class="num glass">${String(i + 1).padStart(2, '0')}</span></div><div class="tx"><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p><span class="textlink">Explore →</span></div></a>`;
+// Services as picture tiles on a grid of 4 columns (2 on phones). Every third tile is double width; more are widened from the end so the last row is always full.
+function svcTiles(items) {
+  const wide = items.map((_, i) => i % 3 === 0);
+  for (let k = items.length - 1; k >= 0 && (items.length + wide.filter(Boolean).length) % 4; k--) wide[k] = true;
+  let cuts = 0;
+  return `<div class="tiles">${items.map((s, i) => {
+    const cut = V.isCut(s.image), tone = cut ? ['ink', 'sand', 'copper'][cuts++ % 3] : 'photo';
+    // the middle row has its wide tile on the right
+    const right = i % 9 === 3 && wide[i + 1] === false && wide[i + 2] === false;
+    return `<a class="tile rv ${tone}${wide[i] ? ' wide' : ''}${right ? ' right' : ''}" href="/services#${esc(slug(s.name))}">
+      <div class="pic">${img(s.image)}</div><span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+      <div class="tx"><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p></div></a>`;
+  }).join('')}</div>`;
+}
 const steps = (list = C().process) => `<ol class="steps rv">${(list || []).map((s, i) => `<li><div class="node">${i + 1}</div><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p></li>`).join('')}</ol>`;
 const mats = () => `<div class="mats rv">${(C().materials || []).map(m => `<div class="mat tilt"><div class="sw tx-${esc(m.tx || 'linen')}"></div><div class="t"><b>${esc(m.name)}</b><span>${esc(m.text)}</span></div></div>`).join('')}</div>`;
 const quotesBlock = () => { const t = (C().testimonials || []).filter(x => x.quote); return t.length ? `<section class="band"><div class="wrap"><div class="head rv"><div><div class="label">Client words</div>${title('Homes that', 'feel right')}</div></div><div class="quotes">${t.map(x => `<figure class="tq rv"><blockquote>“${esc(x.quote)}”</blockquote><cite>${esc(x.name)}${x.place ? ', ' + esc(x.place) : ''}</cite></figure>`).join('')}</div></div></section>` : ''; };
@@ -58,7 +71,7 @@ function home() {
     <div class="rv"><div class="label">About the studio</div>${title(h.introTitle1, h.introTitle2)}<p class="big" style="margin-top:24px">${esc(h.introText)}</p><a class="textlink" href="/about">Meet the studio →</a>${statsBlock()}</div>
   </div></section>
   <section class="band alt"><div class="wrap"><div class="head rv"><div><div class="label">Services</div>${title(h.servicesTitle1, h.servicesTitle2)}</div><a class="btn ghost" href="/services">All services</a></div>
-    <div class="svc">${(P('services').items || []).map(svcCard).join('')}</div></div></section>
+    ${svcTiles(P('services').items || [])}</div></section>
   <section class="band"><div class="wrap split rev">
     <div class="bigcut rv">${img(h.buildImage, 'House under construction')}</div>
     <div class="rv"><div class="label">Construction</div>${title(h.buildTitle1, h.buildTitle2)}<p class="big" style="margin-top:24px">${esc(h.buildText)}</p>${ticks((P('construction').stages || []).map(s => s.name).join('\n'))}<div class="actions"><a class="btn" href="/construction">How we build</a><a class="btn ghost" href="${visit('Construction Services')}">Book a site visit</a></div></div>
