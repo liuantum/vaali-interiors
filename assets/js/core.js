@@ -22,7 +22,7 @@ const DEF_CONTENT = {
   footerTitle1: 'Let’s shape a space', footerTitle2: 'you’ll love coming home to.',
   seoDescription: 'Vaali Design and Build: interiors, construction, renovation and turnkey projects for homes and workspaces, with an instant online quote.',
   quoteDoc: DEF_QDOC,
-  warrantyValue: '10 years', warrantyLabel: 'warranty on interiors',
+  warrantyValue: '15 years', warrantyLabel: 'warranty on interiors',
   stats: [],
   process: [
     {name: 'Meeting', text: 'A call or site visit to understand your space or plot, your needs and your budget.'},
@@ -39,7 +39,7 @@ const DEF_CONTENT = {
   faqs: [
     {q: 'How accurate is the instant quote?', a: 'It uses our typical rates for the rooms, finish and scope you pick, so it is a good starting budget for interiors. Your final quotation follows a site visit and measurements.'},
     {q: 'Do you handle construction as well as interiors?', a: 'Yes. One team can take your project from planning and structure through to interiors and handover, or handle only the part you need.'},
-    {q: 'What warranty do you give?', a: 'Our interiors come with a 10-year warranty. We confirm what it covers in your agreement.'},
+    {q: 'What warranty do you give?', a: 'Our interiors come with a 15-year warranty. We confirm what it covers in your agreement.'},
     {q: 'What materials do you use for interiors?', a: 'Only plywood, with 2mm edge banding, and WPVC or BWP boards in areas that get wet. Most of the work is finished at the factory before it reaches your home.'},
     {q: 'Is design available without execution?', a: 'Yes. Our design-only package gives you layouts, 3D views and drawings you can build with any contractor.'}
   ],
@@ -47,7 +47,7 @@ const DEF_CONTENT = {
     home: {
       heroLabel: 'Value | Assurance | Aesthetic | Legacy | Integrity', heroTitle1: 'Spaces that feel', heroTitle2: 'unmistakably yours.',
       heroText: 'From concept to completion, Vaali Design and Build designs, constructs and finishes homes and workspaces. One team for the building and the interiors.',
-      heroImage: IMG.tvMarble, heroCutout: CUT.turnkey, heroChips: ['Interior', 'Construction', 'Renovation', 'Turnkey Projects'],
+      heroCutout: CUT.turnkey, heroChips: ['Interior', 'Construction', 'Renovation', 'Turnkey Projects'],
       cardValue: '2 min', cardLabel: 'to an itemised estimate',
       introTitle1: 'Designed around', introTitle2: 'the way you live',
       introText: 'Vaali Design and Build is a design and construction studio for beautifully crafted homes. We give every project individual, personal attention and hold it to a high standard of design, so the result reflects your style and the way your family lives.',
@@ -78,7 +78,7 @@ const DEF_CONTENT = {
       promises: 'Only plywood\n2mm edge banded\nMaximum factory finished\nNo sharp edges whatsoever\nPolished outlook\nWPVC/BWP boards for water-prone areas',
       values: [
         {name: 'Honest pricing', text: 'Itemised quotes, no hidden costs, and a clear schedule of payments.'},
-        {name: 'Made to last', text: 'Plywood, sealed edges and a 10-year warranty on interiors.'},
+        {name: 'Made to last', text: 'Plywood, sealed edges and a 15-year warranty on interiors.'},
         {name: 'One team', text: 'Building and interiors together, with one point of contact.'},
         {name: 'Calm process', text: 'Weekly updates and a site plan you can always see.'}
       ],
@@ -156,11 +156,17 @@ const OLD_CONTENT = {
     about: {intro: 'Vaali Interiors is an interior design and build studio. We plan, design and make every space ourselves, so what you approve is exactly what you get.'}
   }
 };
-const OLD_VALUES = {pages: {home: {heroLabel: 'Value | Assurance | Aesthetic | Longevity | Integrity'}}};
+const OLD_VALUES = {warrantyValue: '10 years', pages: {home: {heroLabel: 'Value | Assurance | Aesthetic | Longevity | Integrity'}}};
 // The stock photos and lists the site first shipped with. Old pictures no longer exist, so the current defaults take over.
 const oldPicture = u => typeof u === 'string' && /images\.unsplash\.com|cutouts\/(chair-ring|armchair-leather|plant-)/.test(u);
 const OLD_LISTS = ['Meet|Design|Quote|Build|Move in', 'Full home interiors|Modular kitchens|Wardrobes & storage|Bedrooms & living|Offices & commercial|Design consultation'];
+// Saved sentences from before the warranty became 15 years.
+const NEW_TEXT = {
+  'Our interiors come with a 10-year warranty. We confirm what it covers in your agreement.': 'Our interiors come with a 15-year warranty. We confirm what it covers in your agreement.',
+  'Plywood, sealed edges and a 10-year warranty on interiors.': 'Plywood, sealed edges and a 15-year warranty on interiors.'
+};
 function dropPictures(v) {
+  if (typeof v === 'string') return NEW_TEXT[v] || v;
   if (Array.isArray(v)) return v.map(x => oldPicture(x) ? '' : dropPictures(x));
   if (!isObj(v)) return v;
   return Object.fromEntries(Object.entries(v).filter(([, x]) => !oldPicture(x) && !(Array.isArray(x) && OLD_LISTS.includes(x.map(i => i?.name).join('|')))).map(([k, x]) => [k, dropPictures(x)]));

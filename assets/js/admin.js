@@ -37,7 +37,7 @@ const SEL = (key, label, options, o = {}) => ({key, label, type: 'select', optio
 const head = (k) => [T('title1', 'Title (first line)', {half: 1}), T('title2', 'Title (gold italic)', {half: 1}), TA('intro', 'Intro text')];
 const PAGE_SCHEMA = {
   home: {label: 'Home', url: '/', groups: [
-    ['Hero', [T('heroLabel', 'Small label'), T('heroTitle1', 'Headline', {half: 1}), T('heroTitle2', 'Headline (gold italic)', {half: 1}), TA('heroText', 'Intro text'), IM('heroImage', 'Arch photo'), IM('heroCutout', '3D cutout in front (PNG or WebP with transparent background)', {cutouts: 1}), LINES('heroChips', 'Chips under the buttons (one per line)'), T('cardValue', 'Floating card value', {half: 1}), T('cardLabel', 'Floating card text', {half: 1})]],
+    ['Hero', [T('heroLabel', 'Small label'), T('heroTitle1', 'Headline', {half: 1}), T('heroTitle2', 'Headline (gold italic)', {half: 1}), TA('heroText', 'Intro text'), IM('heroCutout', 'Main picture (PNG or WebP with transparent background)', {cutouts: 1}), LINES('heroChips', 'Chips under the buttons (one per line)'), T('cardValue', 'Floating card value', {half: 1}), T('cardLabel', 'Floating card text', {half: 1})]],
     ['Studio intro', [T('introTitle1', 'Title', {half: 1}), T('introTitle2', 'Title (gold italic)', {half: 1}), TA('introText', 'Text'), IM('introImage1', 'Large arch photo'), IM('introImage2', 'Small photo 1', {half: 1}), IM('introImage3', 'Small photo 2', {half: 1}), IM('introCutout', 'Cutout in front', {cutouts: 1})]],
     ['Construction', [T('buildTitle1', 'Title', {half: 1}), T('buildTitle2', 'Title (gold italic)', {half: 1}), TA('buildText', 'Text'), IM('buildImage', 'Picture', {cutouts: 1})]],
     ['Section titles', [T('servicesTitle1', 'Services title', {half: 1}), T('servicesTitle2', 'Services title (gold)', {half: 1}), T('projectsTitle1', 'Projects title', {half: 1}), T('projectsTitle2', 'Projects title (gold)', {half: 1}), T('galleryTitle1', 'Gallery title', {half: 1}), T('galleryTitle2', 'Gallery title (gold)', {half: 1})]],
@@ -72,7 +72,7 @@ const SITE_SCHEMA = [
   ['Social links', [T('instagram', 'Instagram link', {half: 1}), T('facebook', 'Facebook link', {half: 1}), T('youtube', 'YouTube link', {half: 1}), T('pinterest', 'Pinterest link', {half: 1})]],
   ['Footer & search', [T('footerTitle1', 'Footer line', {half: 1}), T('footerTitle2', 'Footer line (gold)', {half: 1}), TA('seoDescription', 'Search engine description')]],
   ['Numbers', [ARR('stats', 'Stats', [T('value', 'Number, e.g. 120+', {half: 1}), T('label', 'Label, e.g. homes delivered', {half: 1})], {item: 'stat', hint: 'Shown on Home and Studio. Leave empty until you have real numbers.'})]],
-  ['Warranty', [T('warrantyValue', 'Warranty, e.g. 10 years (empty hides it)', {half: 1}), T('warrantyLabel', 'What it covers', {half: 1})]],
+  ['Warranty', [T('warrantyValue', 'Warranty, e.g. 15 years (empty hides it)', {half: 1}), T('warrantyLabel', 'What it covers', {half: 1})]],
   ['Process steps', [ARR('process', 'Steps', [T('name', 'Step'), TA('text', 'Description')], {item: 'step'})]],
   ['Materials', [ARR('materials', 'Materials', [T('name', 'Name', {half: 1}), SEL('tx', 'Texture', TX, {half: 1}), T('text', 'Short line')], {item: 'material'})]],
   ['Client words', [ARR('testimonials', 'Testimonials', [TA('quote', 'What they said'), T('name', 'Name', {half: 1}), T('place', 'Area or project', {half: 1})], {item: 'testimonial', hint: 'Add real client words only. The section stays hidden while empty.'})]],

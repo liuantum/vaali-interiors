@@ -49,14 +49,10 @@ function home() {
       <p class="lead">${esc(h.heroText)}</p>
       <div class="actions"><a class="btn" href="/quote">Get an instant quote <span class="dot">→</span></a><a class="btn ghost" href="/projects">See our work</a></div>
       <div class="chips">${(h.heroChips || []).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div></div>
-    <div class="stage rv" id="stage" aria-hidden="true">
-      <div class="layer sun float b" data-depth=".3"></div>
-      <svg class="layer ring spin" data-depth=".6" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--brass2)" stroke-dasharray="2 5"/><circle cx="50" cy="4" r="4" fill="var(--brass)"/></svg>
-      <div class="layer base" data-depth=".2"></div>
-      <div class="layer frame arch" data-depth=".45">${img(h.heroImage, '', false)}</div>
-      <img class="layer cut cut-main" data-depth="1.4" src="${esc(safeUrl(h.heroCutout) || CUT.turnkey)}" alt="">
-      <div class="layer card glass float" data-depth=".9"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="var(--solid)"/><path d="M13 21l5 5 9-11" stroke="var(--on-solid)" stroke-width="2.4" fill="none"/></svg><div><b>${esc(h.cardValue)}</b><span class="muted">${esc(h.cardLabel)}</span></div></div>
-      ${c.warrantyValue ? `<div class="layer card two glass float b" data-depth="1"><div><b>${esc(c.warrantyValue)}</b><span class="muted">${esc(c.warrantyLabel)}</span></div></div>` : ''}
+    <div class="stage rv" id="stage">
+      <div class="scene" aria-hidden="true"><div class="layer halo" data-depth=".3"></div>
+      <img class="layer cut cut-main" data-depth="1" src="${esc(safeUrl(h.heroCutout) || CUT.turnkey)}" alt=""></div>
+      <div class="herofacts"><div><b>${esc(h.cardValue)}</b><span>${esc(h.cardLabel)}</span></div>${c.warrantyValue ? `<div><b>${esc(c.warrantyValue)}</b><span>${esc(c.warrantyLabel)}</span></div>` : ''}</div>
     </div></div></section>
   <div class="marquee" aria-hidden="true"><div class="track">${(() => { const it = (P('services').items || []).map(s => `<span>${esc(s.name)}</span>`).join(''); return it + it; })()}</div></div>
   <section class="band"><div class="wrap split">
