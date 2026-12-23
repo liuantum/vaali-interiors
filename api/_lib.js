@@ -6,7 +6,7 @@ export const {hasStore, storeWorks} = db;
 // Single documents (content, pricing, flags) and collections (leads, quotes, projects…).
 export const getJSON = k => db.get('doc', k);
 export const setJSON = (k, v) => db.set('doc', k, v);
-export const hgetall = db.all, hget = db.get, hset = db.set, hsetMany = db.setMany, hdel = db.del, hhas = db.has, hincr = db.increment;
+export const hgetall = db.all, hget = db.get, hset = db.set, hsetMany = db.setMany, hdel = db.del, hhas = db.has;
 
 export function send(res, status, body) {
   res.statusCode = status;
@@ -19,8 +19,8 @@ export const ip = req => String(req.headers['x-forwarded-for'] || req.socket?.re
 // Simple fixed-window rate limit; returns true when allowed.
 export async function limit(name, key, max, seconds) {
   if (!hasStore()) return true;
-  const win = Math.floor(Date.now() / 1000 / seconds), n = await db.increment('limit', `${name}:${win}:${String(key).slice(0, 80)}`);
-  if (n === 1 && Math.random() < .05) db.clearOld('limit', 86400).catch(() => {});
+  const win = Math.floor(Date.now() / 1000 / seconds), n = await db.increment(`limit:${name}:${win}:${String(key).slice(0, 80)}`);
+  if (n === 1 && Math.random() < .05) db.clearLimits().catch(() => {});
   return n <= max;
 }
 
@@ -45,6 +45,6 @@ export const safeId = (s, p) => /^[A-Za-z0-9_-]{3,60}$/.test(String(s || '')) ? 
 
 // Next quotation number, such as VDB-2026-0007.
 export async function quoteNumber(prefix) {
-  const n = await db.increment('doc', 'quoteSeq'), year = new Date(Date.now() + 5.5 * 36e5).getUTCFullYear();
+  const n = await db.increment('quotation_number'), year = new Date(Date.now() + 5.5 * 36e5).getUTCFullYear();
   return `${String(prefix || 'VDB').replace(/[^A-Za-z0-9-]/g, '').slice(0, 10) || 'VDB'}-${year}-${String(n).padStart(4, '0')}`;
 }

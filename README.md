@@ -47,7 +47,7 @@ Locked out with no working email: in phpMyAdmin, delete the row in `vaali_admins
 
 Uploaded photos are saved as files in `/home/<user>/domains/<domain>/uploads` and served at `/uploads/…`. That folder is outside `hbuilds`, which Hostinger replaces on every deploy, so photos stay. It is created automatically; set `UPLOAD_DIR` to use another folder. Database backups do not include it, so back up both.
 
-`database.sql` holds the tables. The app runs it by itself; you can also import it in phpMyAdmin.
+`database.sql` holds every table: admin, enquiries, follow-ups, quotations, replies, views, contacts, projects, gallery, settings and counters. The full record is the JSON in `data`; the other columns are copies for searching in phpMyAdmin (`COLUMNS` in `api/_db.js`). The app runs it by itself; you can also import it in phpMyAdmin.
 
 Run locally: `npm install`, then `DATABASE_URL=mysql://user:password@127.0.0.1:3306/name ADMIN_PASSWORD=… npm start`.
 

@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import '../assets/js/quotation.js';
 import {hasStore, getJSON, setJSON, hgetall, hget, quoteNumber, hset, hsetMany, hdel, storeWorks, send, body, clean, safeId, limit} from './_lib.js';
 import {checkPassword, currentAdmin, okEmail, passwordProblem, sessionCookie, setEmail, setPassword, setupPassword, tidyEmail} from './_account.js';
-import {getAdmin} from './_db.js';
+import {allViews, delViews, getAdmin} from './_db.js';
 import {uploadsWork} from './_files.js';
 import {mailSet, sendMail} from './_mail.js';
 const {normalize, publicView, qdocWith} = globalThis.VQ;
@@ -22,9 +22,9 @@ export default async function handler(req, res) {
     if (!me) return send(res, 401, {error: 'Please sign in again'});
     switch (b.action) {
       case 'all': {
-        const [leads, meta, contacts, projects, gallery, content, pricing, flags, quotes, qviews, qseen, qreply] = await Promise.all([hgetall('leads'), hgetall('meta'), hgetall('contacts'), hgetall('projects'), hgetall('gallery'), getJSON('content'), getJSON('pricing'), getJSON('flags'), hgetall('quotes'), hgetall('qviews'), hgetall('qseen'), hgetall('qreply')]);
+        const [leads, meta, contacts, projects, gallery, content, pricing, flags, quotes, qviews, qreply] = await Promise.all([hgetall('leads'), hgetall('meta'), hgetall('contacts'), hgetall('projects'), hgetall('gallery'), getJSON('content'), getJSON('pricing'), getJSON('flags'), hgetall('quotes'), allViews(), hgetall('qreply')]);
         const list = o => Object.entries(o).map(([id, x]) => ({...x, id}));
-        return send(res, 200, {leads: Object.values(leads), meta, contacts: list(contacts), projects: list(projects), gallery: list(gallery), content, pricing, flags: flags || {}, quotes: list(quotes), qviews, qseen, qreply});
+        return send(res, 200, {leads: Object.values(leads), meta, contacts: list(contacts), projects: list(projects), gallery: list(gallery), content, pricing, flags: flags || {}, quotes: list(quotes), qviews, qreply});
       }
       case 'changePassword': case 'changeEmail': {
         if (!(await limit('confirm', 'admin', 10, 900))) return send(res, 429, {error: 'Too many tries. Wait 15 minutes.'});
@@ -76,7 +76,7 @@ export default async function handler(req, res) {
         }
         return send(res, 200, {ok: true, quote: d});
       }
-      case 'deleteQuote': for (const k of ['quotes', 'qviews', 'qseen', 'qreply']) await hdel(k, String(b.id)); return send(res, 200, {ok: true});
+      case 'deleteQuote': await Promise.all([hdel('quotes', String(b.id)), hdel('qreply', String(b.id)), delViews(String(b.id))]); return send(res, 200, {ok: true});
       case 'saveContact': await hset('contacts', safeId(b.id, 'c'), b.data || {}); return send(res, 200, {ok: true});
       case 'deleteContact': await hdel('contacts', String(b.id)); return send(res, 200, {ok: true});
     }

@@ -17,7 +17,7 @@ function state(d) {
   return A.d.qviews?.[d.id] ? 'viewed' : 'sent';
 }
 const chip = d => { const [l, c] = ST[state(d)]; return `<span class="st ${c ? 'st-' + c : ''}">${l}</span>`; };
-const views = d => { const n = A.d.qviews?.[d.id]; return n ? `Opened ${n} time${n > 1 ? 's' : ''}, last ${fmtDate(A.d.qseen?.[d.id])}` : 'Not opened yet'; };
+const views = d => { const v = A.d.qviews?.[d.id], n = v?.views; return n ? `Opened ${n} time${n > 1 ? 's' : ''}, last ${fmtDate(v.last)}` : 'Not opened yet'; };
 
 /* ---------- list ---------- */
 let qf = 'all', qq = '';

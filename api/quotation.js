@@ -1,7 +1,8 @@
 // GET /api/quotation?t=<token>: the quotation behind a customer's private link.
 // POST /api/quotation {t, action: accept | changes, rev, name, message}: the customer's reply.
 import '../assets/js/quotation.js';
-import {hasStore, hget, hset, hincr, send, body, clean, limit, ip} from './_lib.js';
+import {addView} from './_db.js';
+import {hasStore, hget, hset, send, body, clean, limit, ip} from './_lib.js';
 import {currentAdmin} from './_account.js';
 const {publicView, totals, isExpired} = globalThis.VQ;
 const okToken = t => /^[0-9a-f-]{36}$/.test(t);
@@ -12,7 +13,7 @@ export default async function handler(req, res) {
       const t = new URL(req.url, 'http://x').searchParams.get('t') || '';
       const d = okToken(t) ? await hget('quotes', t) : null, admin = !!(await currentAdmin(req));
       if (!d || (d.stage === 'draft' && !admin)) return send(res, 404, {error: 'Quotation not found'});
-      if (!admin) await Promise.all([hincr('qviews', t), hset('qseen', t, Date.now())]);
+      if (!admin) await addView(t);
       const reply = await hget('qreply', t);
       return send(res, 200, {quotation: publicView(d), reply: reply?.rev === d.rev ? {action: reply.action, name: reply.name, at: reply.at} : null, preview: admin});
     }
