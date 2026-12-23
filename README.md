@@ -6,6 +6,7 @@ Multi-page, light-theme website with an instant quotation and a full admin. Plai
 - `/` Home: layered 3D hero (arch photo, real photo cutouts, parallax), services, featured projects, process, quote banner, gallery, materials, FAQs
 - `/about` Studio: story, values, team, process, materials, client words
 - `/services` Services with details, what's included, starting prices and a link into the quote
+- `/construction` New homes, build process, renovation with a before/after slider, turnkey and construction questions
 - `/projects` and `/project?id=…` Projects with filters, and a page per project with its photo gallery and lightbox
 - `/gallery` Masonry photo gallery with categories and lightbox
 - `/quote` Instant quotation (full home, selected rooms or commercial), saved as a lead
@@ -30,7 +31,7 @@ Multi-page, light-theme website with an instant quotation and a full admin. Plai
 - `assets/js/pages.js` page renderers; `assets/js/quotation-page.js` customer quotation page
 - `assets/js/admin.js` admin panel; `assets/js/admin-quotes.js` quotations in the admin
 - `assets/img/brand/` logo artwork (light and dark versions) and browser icons
-- `assets/img/cutouts/` background-removed furniture and plant cutouts (from Unsplash photos)
+- `assets/img/cutouts/` transparent pictures; `assets/img/photos/` room photos
 - `server.js` web server and page routes
 - `api/` site, lead, quotation, login, logout, password, admin, upload (`api/_db.js` MySQL storage, `api/_files.js` uploads folder, `api/_account.js` admin account and sessions, `api/_mail.js` SMTP email, `api/_lib.js` shared helpers)
 
@@ -54,4 +55,4 @@ Run locally: `npm install`, then `DATABASE_URL=mysql://user:password@127.0.0.1:3
 Until the database is connected the site shows default content and sample photos, and forms fall back to WhatsApp.
 
 ## Photos
-Default photos are free Unsplash photos loaded from images.unsplash.com. Sample projects and gallery photos show until you import, replace or remove them in the admin.
+All pictures are Vaali's own, supplied by the studio and its brochure. `assets/img/cutouts/` holds transparent pictures, which are always shown whole; `assets/img/photos/` holds room photos and close-ups cropped from them. `assets/img/share.jpg` is the picture shown when a link is shared. Sample projects and gallery photos show until you import, replace or remove them in the admin.

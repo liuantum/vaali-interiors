@@ -2,9 +2,12 @@
 {
 const {S, CUT, esc, safeUrl, inr, lakh, digits, $, bn, waLink, calcQuote, saveLead, newId, reveal, tilt, parallax, toast, lightbox, slug} = V;
 const C = () => S.content, P = k => S.content.pages[k] || {};
-const img = (u, alt = '', lazy = true) => safeUrl(u) ? `<img src="${esc(u)}" alt="${esc(alt)}" ${lazy ? 'loading="lazy"' : ''} decoding="async">` : '';
+const img = (u, alt = '', lazy = true) => safeUrl(u) ? `<img ${V.isCut(u) ? 'class="whole" ' : ''}src="${esc(u)}" alt="${esc(alt)}" ${lazy ? 'loading="lazy"' : ''} decoding="async">` : '';
 const title = (a, b, tag = 'h2') => `<${tag}>${esc(a)} <em>${esc(b)}</em></${tag}>`;
-const phead = (k, cut, crumb) => { const p = P(k); return `<section class="phead"><div class="deco"></div><div class="wrap"><div class="crumbs"><a href="/">Home</a> / ${esc(crumb)}</div>${title(p.title1, p.title2, 'h1')}<p class="lead">${esc(p.intro)}</p></div>${cut ? `<img class="cutout cut float" src="${cut}" alt="" aria-hidden="true">` : ''}</section>`; };
+const phead = (k, cut, crumb) => { const p = P(k); return `<section class="phead ${cut ? 'pic' : ''}"><div class="deco"></div><div class="wrap"><div class="crumbs"><a href="/">Home</a> / ${esc(crumb)}</div>${title(p.title1, p.title2, 'h1')}<p class="lead">${esc(p.intro)}</p></div>${cut ? `<img class="cutout cut float" src="${cut}" alt="" aria-hidden="true">` : ''}</section>`; };
+const lines = v => String(v || '').split('\n').map(x => x.trim()).filter(Boolean);
+const ticks = v => `<ul class="inc">${lines(v).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+const visit = type => '/contact' + (type ? '?type=' + encodeURIComponent(type) : '');
 const minFinish = () => S.pricing.finishes[0]?.mult || 1;
 function startingFrom(key) {
   const pr = S.pricing, f = pr.finishes[0];
@@ -18,12 +21,22 @@ function startingFrom(key) {
 const coverOf = p => safeUrl(p.cover) || safeUrl(p.gallery?.[0]?.url) || '';
 const projCard = p => `<a class="pcard rv tilt" href="/project?id=${encodeURIComponent(p.id)}"><div class="ph">${img(coverOf(p), p.title)}</div>${p.category ? `<span class="tag glass">${esc(p.category)}</span>` : ''}<div class="info glass"><h3>${esc(p.title)}</h3><div class="meta">${[p.location, p.area && Number(p.area).toLocaleString('en-IN') + ' sq ft', p.year].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div></div></a>`;
 const svcCard = (s, i) => { const from = startingFrom(s.quote); return `<a class="scard rv tilt" href="/services#${esc(slug(s.name))}"><div class="ph">${img(s.image, s.name)}<span class="num glass">${String(i + 1).padStart(2, '0')}</span></div><div class="tx"><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p>${from ? `<div class="from">From <b>${esc(from)}</b></div>` : ''}<span class="textlink">Explore →</span></div></a>`; };
-const steps = () => `<ol class="steps rv">${(C().process || []).map((s, i) => `<li><div class="node">${i + 1}</div><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p></li>`).join('')}</ol>`;
+const steps = (list = C().process) => `<ol class="steps rv">${(list || []).map((s, i) => `<li><div class="node">${i + 1}</div><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p></li>`).join('')}</ol>`;
 const mats = () => `<div class="mats rv">${(C().materials || []).map(m => `<div class="mat tilt"><div class="sw tx-${esc(m.tx || 'linen')}"></div><div class="t"><b>${esc(m.name)}</b><span>${esc(m.text)}</span></div></div>`).join('')}</div>`;
 const quotesBlock = () => { const t = (C().testimonials || []).filter(x => x.quote); return t.length ? `<section class="band"><div class="wrap"><div class="head rv"><div><div class="label">Client words</div>${title('Homes that', 'feel right')}</div></div><div class="quotes">${t.map(x => `<figure class="tq rv"><blockquote>“${esc(x.quote)}”</blockquote><cite>${esc(x.name)}${x.place ? ', ' + esc(x.place) : ''}</cite></figure>`).join('')}</div></div></section>` : ''; };
 const statsBlock = () => { const st = (C().stats || []).filter(s => s.value); return st.length ? `<div class="stats">${st.map(s => `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join('')}</div>` : ''; };
-const faqBlock = () => { const f = (C().faqs || []).filter(x => x.q); return f.length ? `<section class="band"><div class="wrap split"><div class="rv"><div class="label">Questions</div>${title('Good to', 'know')}<p class="big" style="margin-top:20px">Still wondering about something? <a href="/contact">Ask us directly.</a></p></div><div class="faq rv">${f.map(x => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}</div></div></section>` : ''; };
-const ctaBand = () => { const h = P('home'); return `<section class="band"><div class="wrap"><div class="ctaband rv"><div class="circle"></div><div><div class="label">Instant quotation</div>${title(h.ctaTitle1, h.ctaTitle2)}<p class="big" style="margin:18px 0 28px;max-width:44ch">${esc(h.ctaText)}</p><div class="actions"><a class="btn" href="/quote">Start my estimate <span class="dot">→</span></a><a class="btn ghost" href="/contact">Talk to us</a></div></div><div></div><img class="cut float" src="${CUT.monstera}" alt="" aria-hidden="true"></div></div></section>`; };
+const faqBlock = (list = C().faqs) => { const f = (list || []).filter(x => x.q); return f.length ? `<section class="band"><div class="wrap split"><div class="rv"><div class="label">Questions</div>${title('Good to', 'know')}<p class="big" style="margin-top:20px">Still wondering about something? <a href="/contact">Ask us directly.</a></p></div><div class="faq rv">${f.map(x => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}</div></div></section>` : ''; };
+const ctaBand = () => { const h = P('home'); return `<section class="band"><div class="wrap"><div class="ctaband rv"><div class="circle"></div><div><div class="label">Instant quotation</div>${title(h.ctaTitle1, h.ctaTitle2)}<p class="big" style="margin:18px 0 28px;max-width:44ch">${esc(h.ctaText)}</p><div class="actions"><a class="btn" href="/quote">Start my estimate <span class="dot">→</span></a><a class="btn ghost" href="/contact">Talk to us</a></div></div><div></div><img class="cut float" src="${CUT.after}" alt="" aria-hidden="true"></div></div></section>`; };
+const visitBand = () => `<section class="band"><div class="wrap"><div class="ctaband rv"><div class="circle"></div><div><div class="label">Site visit</div>${title('Have a plot', 'or an old house?')}<p class="big" style="margin:18px 0 28px;max-width:44ch">Tell us where it is and what you have in mind. We will visit, measure and come back with an itemised quotation.</p><div class="actions"><a class="btn" href="${visit('Construction Services')}">Book a site visit <span class="dot">→</span></a>${C().phone ? `<a class="btn ghost" href="tel:+${digits(C().phone)}">${esc(C().phone)}</a>` : ''}</div></div><div></div><img class="cut float" src="${CUT.home}" alt="" aria-hidden="true"></div></div></section>`;
+const warranty = () => C().warrantyValue ? `<div class="warranty"><b>${esc(C().warrantyValue)}</b><span>${esc(C().warrantyLabel)}</span></div>` : '';
+// Before and after pictures in one frame, split by a handle the visitor drags.
+const compare = (a, b) => safeUrl(a) && safeUrl(b) ? `<div class="compare rv" style="--x:50%"><img class="after" src="${esc(b)}" alt="After renovation" loading="lazy"><img class="before" src="${esc(a)}" alt="Before renovation" loading="lazy"><span class="tag glass">Before</span><span class="tag glass r">After</span><i aria-hidden="true"></i><input type="range" min="0" max="100" value="50" aria-label="Compare before and after"></div>` : '';
+document.addEventListener('input', e => { const c = e.target.closest('.compare'); if (c) c.style.setProperty('--x', e.target.value + '%'); });
+
+const renovation = (cls = '', id = '') => { const k = P('construction'); return `<section class="band ${cls}" ${id ? `id="${id}"` : ''}><div class="wrap split">
+    ${compare(k.renoBefore, k.renoAfter)}
+    <div class="rv"><div class="label">Renovation</div>${title(k.renoTitle1, k.renoTitle2)}<p class="big" style="margin-top:24px">${esc(k.renoText)}</p>${ticks(k.renoList)}<div class="actions"><a class="btn" href="${visit('Renovation & Remodelling')}">Plan my renovation</a></div></div>
+  </div></section>`; };
 
 /* ---------- home ---------- */
 function home() {
@@ -41,20 +54,25 @@ function home() {
       <svg class="layer ring spin" data-depth=".6" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--brass2)" stroke-dasharray="2 5"/><circle cx="50" cy="4" r="4" fill="var(--brass)"/></svg>
       <div class="layer base" data-depth=".2"></div>
       <div class="layer frame arch" data-depth=".45">${img(h.heroImage, '', false)}</div>
-      <img class="layer cut cut-plant float b" data-depth="1.1" src="${CUT.plant}" alt="">
-      <img class="layer cut cut-main" data-depth="1.4" src="${esc(safeUrl(h.heroCutout) || CUT.chair)}" alt="">
+      <img class="layer cut cut-main" data-depth="1.4" src="${esc(safeUrl(h.heroCutout) || CUT.turnkey)}" alt="">
       <div class="layer card glass float" data-depth=".9"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="var(--solid)"/><path d="M13 21l5 5 9-11" stroke="var(--on-solid)" stroke-width="2.4" fill="none"/></svg><div><b>${esc(h.cardValue)}</b><span class="muted">${esc(h.cardLabel)}</span></div></div>
+      ${c.warrantyValue ? `<div class="layer card two glass float b" data-depth="1"><div><b>${esc(c.warrantyValue)}</b><span class="muted">${esc(c.warrantyLabel)}</span></div></div>` : ''}
     </div></div></section>
   <div class="marquee" aria-hidden="true"><div class="track">${(() => { const it = (P('services').items || []).map(s => `<span>${esc(s.name)}</span>`).join(''); return it + it; })()}</div></div>
   <section class="band"><div class="wrap split">
-    <div class="collage rv" aria-hidden="true"><div class="a arch">${img(h.introImage1)}</div><div class="b">${img(h.introImage2)}</div><div class="c">${img(h.introImage3)}</div><img class="cut float" src="${CUT.armchair}" alt=""><div class="sq"></div></div>
+    <div class="collage rv" aria-hidden="true"><div class="a arch">${img(h.introImage1)}</div><div class="b">${img(h.introImage2)}</div><div class="c">${img(h.introImage3)}</div><img class="cut float" src="${esc(safeUrl(h.introCutout) || CUT.wardrobe)}" alt=""><div class="sq"></div></div>
     <div class="rv"><div class="label">About the studio</div>${title(h.introTitle1, h.introTitle2)}<p class="big" style="margin-top:24px">${esc(h.introText)}</p><a class="textlink" href="/about">Meet the studio →</a>${statsBlock()}</div>
   </div></section>
   <section class="band alt"><div class="wrap"><div class="head rv"><div><div class="label">Services</div>${title(h.servicesTitle1, h.servicesTitle2)}</div><a class="btn ghost" href="/services">All services</a></div>
-    <div class="svc">${(P('services').items || []).slice(0, 6).map(svcCard).join('')}</div></div></section>
-  <section class="band"><div class="wrap"><div class="head rv"><div><div class="label">Selected projects</div>${title(h.projectsTitle1, h.projectsTitle2)}</div><a class="btn ghost" href="/projects">View all projects</a></div>
-    <div class="pgrid">${projs.map(projCard).join('')}</div>${S.projects.some(p => p.sample) ? '<p class="fine" style="margin-top:20px">Sample projects shown until the studio adds its own.</p>' : ''}</div></section>
-  <section class="band alt"><div class="wrap"><div class="head rv"><div><div class="label">How it works</div>${title('From first call', 'to keys in hand')}</div></div>${steps()}</div></section>
+    <div class="svc">${(P('services').items || []).map(svcCard).join('')}</div></div></section>
+  <section class="band"><div class="wrap split rev">
+    <div class="bigcut rv">${img(h.buildImage, 'House under construction')}</div>
+    <div class="rv"><div class="label">Construction</div>${title(h.buildTitle1, h.buildTitle2)}<p class="big" style="margin-top:24px">${esc(h.buildText)}</p>${ticks((P('construction').stages || []).map(s => s.name).join('\n'))}<div class="actions"><a class="btn" href="/construction">How we build</a><a class="btn ghost" href="${visit('Construction Services')}">Book a site visit</a></div></div>
+  </div></section>
+  ${renovation('alt')}
+  <section class="band"><div class="wrap"><div class="head rv"><div><div class="label">Projects</div>${title(h.projectsTitle1, h.projectsTitle2)}</div><a class="btn ghost" href="/projects">View all projects</a></div>
+    <div class="pgrid">${projs.map(projCard).join('')}</div>${S.projects.some(p => p.sample) ? '<p class="fine" style="margin-top:20px">Design ideas and sample work, shown until our finished projects are added.</p>' : ''}</div></section>
+  <section class="band alt"><div class="wrap"><div class="head rv"><div><div class="label">How it works</div>${title('From first meeting', 'to keys in hand')}</div></div>${steps()}</div></section>
   ${ctaBand()}
   ${gal.length ? `<section class="band white"><div class="wrap"><div class="head rv"><div><div class="label">Gallery</div>${title(h.galleryTitle1, h.galleryTitle2)}</div><a class="btn ghost" href="/gallery">Open gallery</a></div>
     <div class="masonry" id="gal">${gal.map((g, i) => `<figure class="rv" tabindex="0" data-i="${i}">${img(g.url, g.caption)}${g.caption ? `<figcaption class="glass">${esc(g.caption)}</figcaption>` : ''}</figure>`).join('')}</div></div></section>` : ''}
@@ -62,20 +80,39 @@ function home() {
   ${quotesBlock()}${faqBlock()}`;
 }
 
+const stageCards = list => `<div class="stages">${(list || []).filter(x => x.name).map((x, i) => `<div class="stagec rv"><span>${String(i + 1).padStart(2, '0')}</span><h3>${esc(x.name)}</h3><p>${esc(x.text)}</p></div>`).join('')}</div>`;
+
+/* ---------- construction ---------- */
+function construction() {
+  const k = P('construction');
+  return `${phead('construction', CUT.villa, 'Construction')}
+  <section class="band" style="padding:20px 0 72px"><div class="wrap"><div class="actions rv"><a class="btn" href="${visit('Construction Services')}">Book a site visit <span class="dot">→</span></a><a class="btn ghost" href="#renovation">Renovation</a><a class="btn ghost" href="#turnkey">Turnkey</a></div></div></section>
+  <section class="band alt"><div class="wrap"><div class="split"><div class="rv"><div class="label">New homes</div>${title(k.startTitle1, k.startTitle2)}<p class="big" style="margin-top:24px">${esc(k.startText)}</p></div><div class="bigcut rv">${img(k.startImage, 'Two-storey home under construction')}</div></div>
+    <div style="margin-top:56px">${stageCards(k.stages)}</div></div></section>
+  <section class="band"><div class="wrap"><div class="head rv"><div><div class="label">On site</div>${title(k.processTitle1, k.processTitle2)}</div></div>${steps(k.process)}</div></section>
+  <section class="band alt"><div class="wrap split rev"><div class="rv"><div class="label">Quality</div>${title(k.promisesTitle1, k.promisesTitle2)}${ticks(k.promises)}</div><div class="simg rv"><div class="ph">${img(V.IMG.site, 'Mixing concrete on site')}</div></div></div></section>
+  ${renovation('', 'renovation')}
+  <section class="band alt" id="turnkey"><div class="wrap split rev"><div class="bigcut rv">${img(k.turnImage, 'House shown half built and half finished')}</div>
+    <div class="rv"><div class="label">Turnkey</div>${title(k.turnTitle1, k.turnTitle2)}<p class="big" style="margin-top:24px">${esc(k.turnText)}</p>${ticks(k.turnList)}<div class="actions"><a class="btn" href="${visit('Turnkey Solutions')}">Talk about my project</a></div></div></div></section>
+  ${faqBlock(k.faqs)}${visitBand()}`;
+}
+
 /* ---------- about ---------- */
 function about() {
   const a = P('about');
   const team = (a.team || []).filter(t => t.name);
-  return `${phead('about', CUT.armchair, 'Studio')}
-  <section class="band" style="padding-top:20px"><div class="wrap"><div class="pdhero rv">${img(a.image, '', false)}</div></div></section>
+  return `${phead('about', null, 'Studio')}
+  <section class="band" style="padding-top:20px"><div class="wrap"><div class="pdhero rv ${V.isCut(a.image) ? 'open' : ''}">${img(a.image, '', false)}</div></div></section>
   <section class="band" style="padding-top:0"><div class="wrap split rev">
-    <div class="collage rv" aria-hidden="true"><div class="a arch">${img(a.image2)}</div><div class="b">${img(V.IMG.bed2)}</div><div class="c">${img(V.IMG.chairYellow)}</div><img class="cut float" src="${CUT.plant}" alt="" style="width:26%;left:42%"><div class="sq"></div></div>
+    <div class="collage rv" aria-hidden="true"><div class="a arch">${img(a.image2)}</div><div class="b">${img(a.image3)}</div><div class="c">${img(a.image4)}</div><img class="cut float" src="${CUT.mandir}" alt="" style="width:30%;left:40%"><div class="sq"></div></div>
     <div class="rv"><div class="label">Who we are</div>${title(a.storyTitle1, a.storyTitle2)}<p class="big" style="margin-top:22px">${esc(a.story)}</p><p class="muted">${esc(a.story2)}</p>${statsBlock()}</div>
   </div></section>
   <section class="band alt"><div class="wrap"><div class="head rv"><div><div class="label">What we value</div>${title('How we', 'work with you')}</div></div>
-    <div class="svc">${(a.values || []).map((v, i) => `<div class="scard rv tilt" style="padding:30px"><div class="node" style="width:54px;height:54px;border-radius:50%;background:var(--alt);display:grid;place-items:center;font-family:var(--serif);font-size:22px;color:var(--brass);margin-bottom:18px">${i + 1}</div><h3>${esc(v.name)}</h3><p style="margin-top:10px">${esc(v.text)}</p></div>`).join('')}</div></div></section>
+    <div class="svc four">${(a.values || []).map((v, i) => `<div class="scard rv tilt" style="padding:30px"><div class="node" style="width:54px;height:54px;border-radius:50%;background:var(--alt);display:grid;place-items:center;font-family:var(--serif);font-size:22px;color:var(--brass);margin-bottom:18px">${i + 1}</div><h3>${esc(v.name)}</h3><p style="margin-top:10px">${esc(v.text)}</p></div>`).join('')}</div></div></section>
   ${team.length ? `<section class="band"><div class="wrap"><div class="head rv"><div><div class="label">Team</div>${title('The people', 'behind Vaali')}</div></div><div class="pgrid">${team.map(t => `<div class="rv"><div class="arch" style="aspect-ratio:4/5">${img(t.photo, t.name)}</div><h3 style="margin-top:16px">${esc(t.name)}</h3><p class="muted">${esc(t.role)}</p></div>`).join('')}</div></div></section>` : ''}
-  <section class="band"><div class="wrap"><div class="head rv"><div><div class="label">Process</div>${title('From first call', 'to keys in hand')}</div></div>${steps()}</div></section>
+  <section class="band"><div class="wrap"><div class="head rv"><div><div class="label">At the factory</div>${title(a.makingTitle1, a.makingTitle2)}</div></div>${stageCards(a.making)}</div></section>
+  <section class="band alt"><div class="wrap split"><div class="rv"><div class="label">Interiors</div>${title(a.promisesTitle1, a.promisesTitle2)}${ticks(a.promises)}${warranty()}</div><div class="bigcut rv">${img(CUT.wardrobe, 'Wardrobe with lit shelves')}</div></div></section>
+  <section class="band"><div class="wrap"><div class="head rv"><div><div class="label">Process</div>${title('From first meeting', 'to keys in hand')}</div></div>${steps()}</div></section>
   <section class="band alt"><div class="wrap"><div class="head rv"><div><div class="label">Materials & finishes</div>${title('Chosen to be', 'touched every day')}</div></div>${mats()}</div></section>
   ${quotesBlock()}${ctaBand()}`;
 }
@@ -83,25 +120,24 @@ function about() {
 /* ---------- services ---------- */
 function services() {
   const items = P('services').items || [];
-  const cuts = [CUT.chair, CUT.monstera, CUT.armchair, CUT.plant];
-  return `${phead('services', CUT.chair, 'Services')}
+  return `${phead('services', CUT.living, 'Services')}
   <section class="band" style="padding-top:10px"><div class="wrap">
     <div class="filters rv" style="margin-bottom:30px">${items.map(s => `<a class="chip" href="#${esc(slug(s.name))}" style="text-decoration:none">${esc(s.name)}</a>`).join('')}</div>
-    ${items.map((s, i) => { const from = startingFrom(s.quote); const inc = String(s.includes || '').split(/\n|,/).map(x => x.trim()).filter(Boolean); return `<article class="sdetail" id="${esc(slug(s.name))}">
-      <div class="simg rv"><div class="ph">${img(s.image, s.name)}</div><img class="cut float" src="${cuts[i % cuts.length]}" alt="" aria-hidden="true"></div>
+    ${items.map((s, i) => { const from = startingFrom(s.quote); const inc = /\n/.test(s.includes || '') ? lines(s.includes) : String(s.includes || '').split(',').map(x => x.trim()).filter(Boolean); return `<article class="sdetail" id="${esc(slug(s.name))}">
+      ${V.isCut(s.image) ? `<div class="bigcut rv">${img(s.image, s.name)}</div>` : `<div class="simg rv"><div class="ph">${img(s.image, s.name)}</div>${safeUrl(s.cutout) ? `<img class="cut float" src="${esc(s.cutout)}" alt="" aria-hidden="true">` : ''}</div>`}
       <div class="rv"><div class="label">Service ${String(i + 1).padStart(2, '0')}</div><h2 style="font-size:clamp(34px,4vw,54px)">${esc(s.name)}</h2><p class="big" style="margin-top:18px">${esc(s.text)}</p>
       ${s.details ? `<p class="muted">${esc(s.details)}</p>` : ''}${inc.length ? `<ul class="inc">${inc.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       ${from ? `<p class="muted">Starting from <b style="color:var(--ink)">${esc(from)}</b></p>` : ''}
-      <div class="actions"><a class="btn" href="/quote?preset=${encodeURIComponent(s.quote || '')}">Estimate this</a><a class="btn ghost" href="/contact">Ask a question</a></div></div></article>`; }).join('')}
+      <div class="actions">${s.quote ? `<a class="btn" href="/quote?preset=${encodeURIComponent(s.quote)}">Estimate this</a>` : `<a class="btn" href="${esc(visit(s.name))}">Book a site visit</a>`}${/^\/[\w#-]/.test(s.link || '') ? `<a class="btn ghost" href="${esc(s.link)}">See how it works</a>` : `<a class="btn ghost" href="${esc(visit(s.name))}">Ask a question</a>`}</div></div></article>`; }).join('')}
   </div></section>
-  <section class="band alt"><div class="wrap"><div class="head rv"><div><div class="label">Process</div>${title('From first call', 'to keys in hand')}</div></div>${steps()}</div></section>
+  <section class="band alt"><div class="wrap"><div class="head rv"><div><div class="label">Process</div>${title('From first meeting', 'to keys in hand')}</div></div>${steps()}</div></section>
   ${faqBlock()}${ctaBand()}`;
 }
 
 /* ---------- projects ---------- */
 let pf = 'All';
 function projects() {
-  return `${phead('projects', CUT.monstera, 'Projects')}<section class="band" style="padding-top:10px"><div class="wrap"><div class="filters rv" id="filters" role="group" aria-label="Filter projects" style="margin-bottom:34px"></div><div class="pgrid" id="pgrid"></div>${S.projects.some(p => p.sample) ? '<p class="fine" style="margin-top:20px">Sample projects shown until the studio adds its own.</p>' : ''}</div></section>${ctaBand()}`;
+  return `${phead('projects', CUT.turnkey, 'Projects')}<section class="band" style="padding-top:10px"><div class="wrap"><div class="filters rv" id="filters" role="group" aria-label="Filter projects" style="margin-bottom:34px"></div><div class="pgrid" id="pgrid"></div>${S.projects.some(p => p.sample) ? '<p class="fine" style="margin-top:20px">Design ideas and sample work, shown until our finished projects are added.</p>' : ''}</div></section>${ctaBand()}`;
 }
 function fillProjects() {
   const cats = ['All', ...new Set(S.projects.map(p => p.category).filter(Boolean))];
@@ -122,9 +158,9 @@ function project() {
   const facts = [['Type', p.category], ['Location', p.location], ['Area', p.area && Number(p.area).toLocaleString('en-IN') + ' sq ft'], ['Scope', p.scope], ['Year', p.year], ['Budget', p.budget]].filter(f => f[1]);
   const i = S.projects.indexOf(p), next = S.projects[(i + 1) % S.projects.length];
   return `<section class="phead" style="padding-bottom:20px"><div class="wrap"><div class="crumbs"><a href="/">Home</a> / <a href="/projects">Projects</a> / ${esc(p.title)}</div><div class="label">${esc(p.category || 'Project')}</div><h1>${esc(p.title)}</h1><p class="lead">${esc(p.summary)}</p></div></section>
-  <section style="padding-bottom:20px"><div class="wrap"><div class="pdhero rv">${img(coverOf(p), p.title, false)}</div>
+  <section style="padding-bottom:20px"><div class="wrap"><div class="pdhero rv ${V.isCut(coverOf(p)) ? 'open' : ''}">${img(coverOf(p), p.title, false)}</div>
   <div class="facts rv">${facts.map(f => `<div><span>${esc(f[0])}</span><b>${esc(f[1])}</b></div>`).join('')}</div>
-  <div class="story rv"><div>${title('The', 'story')}</div><div><p>${esc(p.story || p.summary || '')}</p>${p.sample ? '<p class="fine">This is a sample project. The studio can replace it from the admin.</p>' : ''}</div></div></div></section>
+  <div class="story rv"><div>${title('The', 'story')}</div><div><p>${esc(p.story || p.summary || '')}</p>${p.sample ? '<p class="fine">Shown as a design idea until our finished projects are added.</p>' : ''}</div></div></div></section>
   ${gal.length ? `<section class="band"><div class="wrap"><div class="head rv"><div><div class="label">Gallery</div>${title(gal.length + ' photos', 'from this project')}</div></div><div class="masonry" id="gal">${gal.map((g, k) => `<figure class="rv" tabindex="0" data-i="${k}">${img(g.url, g.caption)}${g.caption ? `<figcaption class="glass">${esc(g.caption)}</figcaption>` : ''}</figure>`).join('')}</div></div></section>` : ''}
   ${next && next !== p ? `<section class="band alt"><div class="wrap split"><div class="rv"><div class="label">Next project</div><h2>${esc(next.title)}</h2><p class="big" style="margin:16px 0 26px">${esc(next.summary || '')}</p><a class="btn" href="/project?id=${encodeURIComponent(next.id)}">View project →</a></div><a class="pdhero rv tilt" style="aspect-ratio:4/3" href="/project?id=${encodeURIComponent(next.id)}">${img(coverOf(next), next.title)}</a></div></section>` : ''}
   ${ctaBand()}`;
@@ -132,7 +168,7 @@ function project() {
 
 /* ---------- gallery ---------- */
 let gf = 'All';
-function gallery() { return `${phead('gallery', CUT.plant, 'Gallery')}<section class="band" style="padding-top:10px"><div class="wrap"><div class="filters rv" id="gfilters" role="group" aria-label="Filter photos" style="margin-bottom:30px"></div><div class="masonry" id="gal"></div></div></section>${ctaBand()}`; }
+function gallery() { return `${phead('gallery', CUT.mandir, 'Gallery')}<section class="band" style="padding-top:10px"><div class="wrap"><div class="filters rv" id="gfilters" role="group" aria-label="Filter photos" style="margin-bottom:30px"></div><div class="masonry" id="gal"></div></div></section>${ctaBand()}`; }
 let galList = [];
 function fillGallery() {
   const cats = ['All', ...new Set(S.gallery.map(g => g.category).filter(Boolean))];
@@ -172,7 +208,7 @@ function qForm() {
   else if (q.mode === 'rooms') s2 = `<div class="qstep"><h3>Which rooms? <small>${Object.values(q.rooms).reduce((a, b) => a + b, 0)} selected</small></h3><p>Add each room you want designed.</p>${roomsList()}</div>`;
   else s2 = `<div class="qstep"><h3>Your commercial space</h3><p>Type of space and carpet area.</p><div class="opts">${pr.commercial.map(c => opt('ctype', c.id, q.ctype, c.name, 'from ' + inr(c.rate * minFinish()) + '/sq ft')).join('')}</div><div style="margin-top:18px">${areaRow(200, 20000, 100)}</div></div>`;
   $('qform').innerHTML = `<div class="qstep"><h3>What are we designing?</h3><p>Start with the kind of project.</p><div class="opts">
-    ${opt('mode', 'home', q.mode, 'Full home', 'Apartment or villa', CUT.chair)}${opt('mode', 'rooms', q.mode, 'Selected rooms', 'Kitchen, bedroom, wardrobes', CUT.armchair)}${opt('mode', 'commercial', q.mode, 'Commercial', 'Office, shop, café', CUT.monstera)}</div></div>
+    ${opt('mode', 'home', q.mode, 'Full home', 'Apartment or villa', CUT.living)}${opt('mode', 'rooms', q.mode, 'Selected rooms', 'Kitchen, bedroom, wardrobes', CUT.wardrobe)}${opt('mode', 'commercial', q.mode, 'Commercial', 'Office, shop, café', CUT.office)}</div></div>
     ${s2}
     <div class="qstep"><h3>What should we handle?</h3><p>Choose how much of the work you'd like us to take on.</p><div class="opts">${pr.scopes.map(s => opt('scope', s.id, q.scope, s.name, s.type === 'sqft' ? inr(s.rate) + '/sq ft · ' + s.note : s.note)).join('')}</div></div>
     ${design ? '' : `<div class="qstep"><h3>Finish level</h3><p>Sets the materials, hardware and detailing.</p><div class="opts">${pr.finishes.map(f => opt('finish', f.id, q.finish, f.name, f.note)).join('')}</div></div>
@@ -239,14 +275,14 @@ async function submitLead(kind, f, noteId, form) {
 function contact() {
   const c = C(), tel = digits(c.phone);
   const rows = [['Call', c.phone, tel ? 'tel:+' + tel : ''], ['Email', c.email, c.email ? 'mailto:' + c.email : ''], ['Studio', c.address, safeUrl(c.mapLink)], ['Hours', c.hours, '']].filter(r => r[1]);
-  return `${phead('contact', CUT.monstera, 'Contact')}<section class="band" style="padding-top:10px"><div class="wrap cgrid">
+  return `${phead('contact', CUT.home, 'Contact')}<section class="band" style="padding-top:10px"><div class="wrap cgrid">
     <div class="rv"><div class="cinfo">${rows.map(([k, v, h]) => `<div><span class="ico"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.5" fill="var(--brass)"/></svg></span><div><span class="muted" style="font-size:13px">${k}</span><b>${h ? `<a href="${esc(h)}" ${h.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${esc(v)}</a>` : esc(v)}</b></div></div>`).join('')}</div>
       <div class="actions"><a class="btn" id="waBtn" href="#">Chat on WhatsApp</a><a class="btn ghost" href="/quote">Instant quote</a></div>
-      <div class="arch rv" style="margin-top:34px;aspect-ratio:4/3;border-radius:28px">${img(V.IMG.living3)}</div></div>
+      <div class="arch rv" style="margin-top:34px;aspect-ratio:4/3;border-radius:28px">${img(V.IMG.entrance)}</div></div>
     <form class="cform rv" id="cform" novalidate><h3 style="margin-bottom:18px">Send an enquiry</h3>
       <div class="two"><div class="field"><label for="cName">Name</label><input id="cName" autocomplete="name" required></div><div class="field"><label for="cPhone">Phone</label><input id="cPhone" type="tel" autocomplete="tel" inputmode="tel" required></div></div>
       <div class="two"><div class="field"><label for="cEmail">Email</label><input id="cEmail" type="email" autocomplete="email"></div><div class="field"><label for="cCity">City / area</label><input id="cCity" autocomplete="address-level2"></div></div>
-      <div class="two"><div class="field"><label for="cType">Project type</label><select id="cType">${(P('services').items || []).map(s => `<option>${esc(s.name)}</option>`).join('')}<option>Something else</option></select></div>
+      <div class="two"><div class="field"><label for="cType">Project type</label><select id="cType">${(P('services').items || []).map(s => `<option ${s.name === new URLSearchParams(location.search).get('type') ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}<option>Something else</option></select></div>
       <div class="field"><label for="cBudget">Budget</label><select id="cBudget"><option>Not sure yet</option><option>Under ₹5 L</option><option>₹5 L to ₹10 L</option><option>₹10 L to ₹20 L</option><option>₹20 L to ₹40 L</option><option>Above ₹40 L</option></select></div></div>
       <div class="field"><label for="cMsg">Message</label><textarea id="cMsg" placeholder="Size of the space, rooms, timeline, anything you'd like us to know"></textarea></div>
       <button class="btn" type="submit">Send enquiry</button><div class="formnote" id="cNote" role="status"></div></form>
@@ -260,8 +296,8 @@ function bindContact() {
 
 /* ---------- router ---------- */
 if (location.hash === '#admin') location.replace('/admin');
-function notfound() { return `<section class="phead"><div class="deco"></div><div class="wrap"><div class="crumbs"><a href="/">Home</a></div><h1>Page <em>not found</em></h1><p class="lead">The page you were looking for has moved or no longer exists.</p><div class="actions"><a class="btn" href="/">Go home</a><a class="btn ghost" href="/projects">See projects</a></div></div><img class="cutout cut float" src="${CUT.chair}" alt="" aria-hidden="true"></section>`; }
-const R = {home, about, services, projects, project, gallery, quote, contact, notfound};
+function notfound() { return `<section class="phead"><div class="deco"></div><div class="wrap"><div class="crumbs"><a href="/">Home</a></div><h1>Page <em>not found</em></h1><p class="lead">The page you were looking for has moved or no longer exists.</p><div class="actions"><a class="btn" href="/">Go home</a><a class="btn ghost" href="/projects">See projects</a></div></div><img class="cutout cut float" src="${CUT.after}" alt="" aria-hidden="true"></section>`; }
+const R = {home, about, services, construction, projects, project, gallery, quote, contact, notfound};
 const page = document.body.dataset.page;
 let rendered = false;
 function render() {

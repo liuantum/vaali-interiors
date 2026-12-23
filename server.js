@@ -35,7 +35,7 @@ app.use('/assets', (req, res) => res.status(404).type('txt').send('Not found'));
 const page = (res, name, status = 200) => res.status(status).set('Cache-Control', 'no-cache').sendFile(path.join(root, name + '.html'));
 app.get('/', (req, res) => page(res, 'index'));
 app.get(['/index', '/index.html'], (req, res) => res.redirect(301, '/'));
-for (const name of ['about', 'services', 'projects', 'project', 'gallery', 'quote', 'contact', 'admin']) {
+for (const name of ['about', 'services', 'construction', 'projects', 'project', 'gallery', 'quote', 'contact', 'admin']) {
   app.get('/' + name, (req, res) => { if (name === 'admin') res.set({'X-Robots-Tag': 'noindex', 'X-Frame-Options': 'DENY'}); page(res, name); });
   app.get(`/${name}.html`, (req, res) => res.redirect(301, '/' + name + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '')));
 }

@@ -1,32 +1,34 @@
 /* Vaali Design and Build — shared data, defaults and layout */
 {
 const {DEF_PRICING, DEF_QDOC, calcQuote} = VQ; // from quotation.js
-const U = (id, w = 1600) => 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&q=78&w=' + w;
+const photo = n => `/assets/img/photos/${n}.webp`, cutout = n => `/assets/img/cutouts/${n}.webp`;
 const IMG = {
-  heroBed: U('1766733041960-0de62f403e7b'), living1: U('1600210492493-0946911123ea'), living2: U('1583847268964-b28dc8f51f92'), living3: U('1560448204-e02f11c3d0e2'),
-  living4: U('1502672260266-1c1ef2d93688'), living5: U('1522708323590-d24dbb6b0267'), living6: U('1616047006789-b7af5afb8c20'), chairYellow: U('1586023492125-27b2c045efd7'),
-  bed1: U('1616594039964-ae9021a400a0'), bed2: U('1615529162924-f8605388461d'), bed3: U('1560185893-a55cbc8c57e8'), bed4: U('1595526051245-4506e0005bd0'),
-  kit1: U('1600684388091-627109f3cd60'), kit2: U('1758565811145-619f5e20f196'), kit3: U('1484154218962-a197022b5858'), kit4: U('1610276173132-c47d148ab626'), kit5: U('1535230387253-9cd5be991a86'),
-  din1: U('1617806118233-18e1de247200'), din2: U('1604578762246-41134e37f9cc'), din3: U('1505409628601-edc9af17fda6'), din4: U('1616486338812-3dadae4b4ace'), din5: U('1617098709804-705581f844eb'),
-  off1: U('1565791380713-1756b9a05343'), off2: U('1613575831056-0acd5da8f085'), off3: U('1585128833500-ec98262cb4f5')
+  tvMarble: photo('tv-wall-marble'), tvWood: photo('tv-unit-wood'), tvWall: photo('living-tv-wall'), pooja: photo('pooja-room'), kitchen: photo('kitchen-green'), study: photo('study-room'),
+  loungeTv: photo('lounge-tv-wall'), loungeSofa: photo('lounge-sofa'), dining: photo('dining'), island: photo('kitchen-island'), wardrobeOpen: photo('wardrobe-open'),
+  desk: photo('office-desk'), shelves: photo('office-shelves'), villaLiving: photo('villa-living'), entrance: photo('entrance'), site: photo('site-work')
 };
-const CUT = {chair: '/assets/img/cutouts/chair-ring.webp', armchair: '/assets/img/cutouts/armchair-leather.webp', plant: '/assets/img/cutouts/plant-zz.webp', monstera: '/assets/img/cutouts/plant-monstera.webp'};
+// Transparent pictures. They are shown whole, never cropped.
+const CUT = {
+  turnkey: cutout('turnkey-home'), living: cutout('living-dining-kitchen'), office: cutout('home-office'), wardrobe: cutout('wardrobe'), mandir: cutout('pooja-mandir'),
+  villa: cutout('villa-construction'), home: cutout('home-construction'), before: cutout('house-before'), after: cutout('house-after')
+};
+const isCut = u => String(u || '').startsWith('/assets/img/cutouts/');
 
 const DEF_CONTENT = {
   brand: 'VAALI', brandSub: 'Design and Build', tagline: 'Interior | Construction | Beyond', logo: '',
-  phone: '+91 90000 00000', whatsapp: '+91 90000 00000', email: 'vaalienterprises92@gmail.com',
-  address: 'Studio address, City, State', hours: 'Mon to Sat, 10 am to 7 pm', mapLink: '',
+  phone: '+91 97392 54258', whatsapp: '+91 97392 54258', email: 'vaalienterprises92@gmail.com',
+  address: 'No 21, 3rd cross, 5th main, SR Nagar, Bengaluru 560027', hours: 'Mon to Sat, 10 am to 7 pm', mapLink: '',
   instagram: '', facebook: '', youtube: '', pinterest: '',
   footerTitle1: 'Let’s shape a space', footerTitle2: 'you’ll love coming home to.',
   seoDescription: 'Vaali Design and Build: interiors, construction, renovation and turnkey projects for homes and workspaces, with an instant online quote.',
   quoteDoc: DEF_QDOC,
+  warrantyValue: '10 years', warrantyLabel: 'warranty on interiors',
   stats: [],
   process: [
-    {name: 'Meet', text: 'A free call or site visit to understand your space, needs and budget.'},
-    {name: 'Design', text: 'Layouts, moodboards and 3D views, revised with you until it feels right.'},
-    {name: 'Quote', text: 'An itemised quotation with materials, finishes and timeline fixed.'},
-    {name: 'Build', text: 'Our own team manufactures and installs, with weekly progress updates.'},
-    {name: 'Move in', text: 'Deep clean, styling and a walkthrough before we hand over the keys.'}
+    {name: 'Meeting', text: 'A call or site visit to understand your space or plot, your needs and your budget.'},
+    {name: 'Discussion', text: 'Layouts, 3D views, materials and options, worked through with you until the plan feels right.'},
+    {name: 'Agreement', text: 'An itemised quotation with the scope, finishes, timeline and payment stages in writing.'},
+    {name: 'Deliver', text: 'We build, make and install, check the quality with you, and hand over the keys.'}
   ],
   materials: [
     {name: 'Walnut', text: 'Warm veneers', tx: 'walnut'}, {name: 'Travertine', text: 'Soft stone', tx: 'trav'},
@@ -35,53 +37,107 @@ const DEF_CONTENT = {
   ],
   testimonials: [],
   faqs: [
-    {q: 'How accurate is the instant quote?', a: 'It uses our typical rates for the rooms, finish and scope you pick, so it is a good starting budget. Your final quotation follows a site visit and measurements.'},
-    {q: 'How long does a full home take?', a: 'Most apartments take 8 to 14 weeks from final design to handover, depending on size, finishes and site readiness.'},
-    {q: 'Do you work with my existing furniture?', a: 'Yes. We plan around pieces you love and suggest what to refresh, reupholster or replace.'},
+    {q: 'How accurate is the instant quote?', a: 'It uses our typical rates for the rooms, finish and scope you pick, so it is a good starting budget for interiors. Your final quotation follows a site visit and measurements.'},
+    {q: 'Do you handle construction as well as interiors?', a: 'Yes. One team can take your project from planning and structure through to interiors and handover, or handle only the part you need.'},
+    {q: 'What warranty do you give?', a: 'Our interiors come with a 10-year warranty. We confirm what it covers in your agreement.'},
+    {q: 'What materials do you use for interiors?', a: 'Only plywood, with 2mm edge banding, and WPVC or BWP boards in areas that get wet. Most of the work is finished at the factory before it reaches your home.'},
     {q: 'Is design available without execution?', a: 'Yes. Our design-only package gives you layouts, 3D views and drawings you can build with any contractor.'}
   ],
   pages: {
     home: {
       heroLabel: 'Value | Assurance | Aesthetic | Longevity | Integrity', heroTitle1: 'Spaces that feel', heroTitle2: 'unmistakably yours.',
-      heroText: 'Vaali Design and Build creates homes and workspaces that are calm, warm and made to last, from the first sketch to the final cushion.',
-      heroImage: IMG.heroBed, heroCutout: CUT.chair, heroChips: ['Interior', 'Construction', 'Renovation', 'Turnkey Projects'],
+      heroText: 'From concept to completion, Vaali Design and Build designs, constructs and finishes homes and workspaces. One team for the building and the interiors.',
+      heroImage: IMG.tvMarble, heroCutout: CUT.turnkey, heroChips: ['Interior', 'Construction', 'Renovation', 'Turnkey Projects'],
       cardValue: '2 min', cardLabel: 'to an itemised estimate',
       introTitle1: 'Designed around', introTitle2: 'the way you live',
-      introText: 'We start with how you move through a day: where the light falls in the morning, where everyone gathers at night, what needs a place to hide. Then we shape materials, colour and storage around it, and our own team builds it.',
-      introImage1: IMG.living1, introImage2: IMG.bed1, introImage3: IMG.chairYellow,
+      introText: 'Vaali Design and Build is a design and construction studio for beautifully crafted homes. We give every project individual, personal attention and hold it to a high standard of design, so the result reflects your style and the way your family lives.',
+      introImage1: IMG.loungeTv, introImage2: IMG.wardrobeOpen, introImage3: IMG.dining, introCutout: CUT.wardrobe,
       servicesTitle1: 'Everything a space needs,', servicesTitle2: 'in one studio',
-      projectsTitle1: 'Rooms we’ve', projectsTitle2: 'shaped',
+      buildTitle1: 'Construction,', buildTitle2: 'start to finish',
+      buildText: 'One team for the building and the interiors, from concept to completion. We plan, build and finish your home, so there is one agreement, one schedule and one point of contact.', buildImage: CUT.home,
+      projectsTitle1: 'Spaces to', projectsTitle2: 'imagine yourself in',
       galleryTitle1: 'A closer look at', galleryTitle2: 'the details',
       ctaTitle1: 'Know your budget', ctaTitle2: 'in two minutes', ctaText: 'Pick your rooms, finish and scope and get an itemised estimate instantly. Save it and we’ll call you back.'
     },
     about: {
-      title1: 'A studio for', title2: 'calm, lasting homes', intro: 'Vaali Design and Build takes on interiors, construction, renovation and turnkey projects. We plan, design and make every space ourselves, so what you approve is exactly what you get.',
-      image: IMG.living2, storyTitle1: 'Our', storyTitle2: 'story',
-      story: 'Vaali began with a simple belief: a well-designed home should feel easy to live in, not just good to look at. Today our designers, carpenters and site team work together under one roof, from the first measurement to the last styling touch.',
-      story2: 'Add your studio’s own story here from the admin: when you started, who you are and what you care about.',
-      image2: IMG.din2,
+      title1: 'A studio for', title2: 'calm, lasting homes', intro: 'We take on interiors, construction, renovation and turnkey projects, and oversee every part of the work so what you approve is what you get.',
+      image: CUT.living, storyTitle1: 'Our', storyTitle2: 'story',
+      story: 'Vaali Design and Build is a comprehensive design studio, known for beautifully crafted interiors. Our aim is an individual, personal service that keeps the standard of design uncompromisingly high.',
+      story2: 'Working with architects and the specific trades, we oversee every element of your project for a smooth, stress-free experience. Working this closely together means your project is unique and reflects your personal style and requirements.',
+      image2: IMG.tvWood, image3: IMG.shelves, image4: IMG.kitchen,
+      makingTitle1: 'How your interiors', makingTitle2: 'are made',
+      making: [
+        {name: 'Procurement of materials', text: 'Boards, laminates and hardware are bought to match the finishes you approved.'},
+        {name: 'Pasting of laminates', text: 'Laminates are bonded to the boards and pressed for an even, lasting surface.'},
+        {name: 'Cutting', text: 'Panels are cut to the sizes measured at your site.'},
+        {name: 'Edge banding', text: 'Every exposed edge is sealed with 2mm banding, so there are no sharp edges.'},
+        {name: 'Assembly and quality check', text: 'Units are assembled and checked at the factory before they leave.'},
+        {name: 'Pack and dispatch', text: 'Finished units are packed and sent to your site for installation.'}
+      ],
+      promisesTitle1: 'Our quality', promisesTitle2: 'promises',
+      promises: 'Only plywood\n2mm edge banded\nMaximum factory finished\nNo sharp edges whatsoever\nPolished outlook\nWPVC/BWP boards for water-prone areas',
       values: [
         {name: 'Honest pricing', text: 'Itemised quotes, no hidden costs, and a clear schedule of payments.'},
-        {name: 'Made to last', text: 'Durable materials and hardware chosen for daily family life.'},
-        {name: 'One team', text: 'Design and execution together, with one point of contact.'},
+        {name: 'Made to last', text: 'Plywood, sealed edges and a 10-year warranty on interiors.'},
+        {name: 'One team', text: 'Building and interiors together, with one point of contact.'},
         {name: 'Calm process', text: 'Weekly updates and a site plan you can always see.'}
       ],
       team: []
     },
     services: {
-      title1: 'Services for', title2: 'every room', intro: 'From a single wardrobe to a full villa, choose design only, design with furnishing, or a complete turnkey project.',
+      title1: 'Everything a space needs,', title2: 'in one studio', intro: 'Interiors, construction, renovation and complete turnkey projects, from a single wardrobe to a full villa.',
       items: [
-        {name: 'Full home interiors', text: 'Complete design and execution for apartments and villas, from layout to styling.', image: IMG.living1, quote: 'home', includes: 'Space planning and 3D views\nWoodwork, wardrobes and storage\nFalse ceiling, lighting and paint\nFurniture, decor and styling'},
-        {name: 'Modular kitchens', text: 'Ergonomic layouts, durable finishes and storage planned around how you cook.', image: IMG.kit1, quote: 'kitchen', includes: 'L, U, parallel and island layouts\nMoisture-resistant carcass\nSoft-close hardware and accessories\nCountertops and appliances'},
-        {name: 'Wardrobes & storage', text: 'Made-to-measure wardrobes, lofts and walk-ins that keep every room clear.', image: IMG.bed2, quote: 'master', includes: 'Sliding and hinged wardrobes\nWalk-in closets\nLofts and overhead storage\nInternal organisers'},
-        {name: 'Bedrooms & living', text: 'Restful bedrooms and living rooms with soft lighting and tactile materials.', image: IMG.heroBed, quote: 'living', includes: 'Headboards and wall panelling\nTV units and display\nCustom beds and side tables\nCurtains and soft furnishing'},
-        {name: 'Offices & commercial', text: 'Workspaces, studios, cafés and showrooms that work hard and look calm.', image: IMG.off1, quote: 'commercial', includes: 'Workstations and cabins\nReception and display areas\nAcoustic and lighting design\nBranding in the space'},
-        {name: 'Design consultation', text: 'Layouts, 3D views and a material palette you can build with any contractor.', image: IMG.din1, quote: 'design', includes: 'Site measurement\nFurniture layout drawings\n3D renders of key rooms\nMaterial and finish board'}
+        {name: 'Interior Design', text: 'Complete design and execution for apartments, villas and independent homes, from the layout to the last light.', image: CUT.living, quote: 'home', includes: 'Space planning and 3D views\nWoodwork, wardrobes and storage\nFalse ceiling, lighting and paint\nFurniture, decor and styling'},
+        {name: 'Construction Services', text: 'New homes built from the ground up, with planning, structure, services and finishing under one team.', image: CUT.villa, quote: '', link: '/construction', includes: 'Planning and design\nFoundation and structure\nBrickwork and plastering\nElectrical and plumbing\nFlooring and painting\nInteriors and handover'},
+        {name: 'Renovation & Remodelling', text: 'A tired house made new again: repairs, a fresh elevation, better layouts and modern interiors.', image: CUT.after, quote: '', link: '/construction#renovation', includes: 'Site inspection and repair plan\nPlaster, crack and damp repairs\nNew elevation, windows and doors\nWiring and plumbing upgrades\nKitchen and bathroom remodelling\nFlooring and painting'},
+        {name: 'Turnkey Solutions', text: 'One agreement for the building and the interiors. We manage everything and hand you a home that is ready to live in.', image: CUT.turnkey, quote: '', link: '/construction#turnkey', includes: 'Design, construction and interiors\nOne schedule and payment plan\nMaterials and vendor coordination\nSite supervision and quality checks\nCleaning and handover'},
+        {name: 'Modular Kitchens', text: 'Practical layouts, durable finishes and storage planned around how you cook.', image: IMG.kitchen, quote: 'kitchen', includes: 'L, U, parallel and island layouts\nWater-resistant boards near wet areas\nSoft-close hardware and organisers\nCountertops and backsplash'},
+        {name: 'Wardrobes & Furniture', text: 'Made-to-measure wardrobes, lofts and furniture that keep every room clear.', image: CUT.wardrobe, quote: 'master', includes: 'Hinged and sliding wardrobes\nOpen shelves with warm lighting\nLofts, drawers and organisers\nBeds, study tables and side units'},
+        {name: 'Pooja Rooms', text: 'Carved wooden mandirs and lit pooja rooms, sized for your home.', image: IMG.pooja, cutout: CUT.mandir, quote: 'pooja', includes: 'Carved wood mandirs\nBacklit panels and jaali work\nGlass doors and side panels\nDrawers and storage for essentials'},
+        {name: 'TV Units & Living Rooms', text: 'TV walls, panelling and lighting that give the living room its centre.', image: IMG.tvMarble, quote: 'living', includes: 'Stone, wood and fluted panels\nFloating consoles and display shelves\nConcealed wiring\nCove and accent lighting'},
+        {name: 'Office Interiors', text: 'Home offices, cabins and commercial spaces that work hard and look calm.', image: CUT.office, quote: 'commercial', includes: 'Workstations and cabins\nStorage and display walls\nTask and ambient lighting\nReception and meeting areas'}
       ]
     },
-    projects: {title1: 'Selected', title2: 'projects', intro: 'Homes and workspaces we have designed and built. Tap a project to see its full gallery.'},
-    gallery: {title1: 'The', title2: 'gallery', intro: 'Rooms, details and finishes from our work. Tap any photo to see it larger.'},
-    quote: {title1: 'Instant', title2: 'quotation', intro: 'Choose your space, rooms and finish. The estimate updates as you go, and you can save it so our team calls you back.'},
+    construction: {
+      title1: 'We build', title2: 'our vision', intro: 'New homes, renovations and complete turnkey projects. One team for the building and the interiors, from concept to completion.',
+      startTitle1: 'Construction,', startTitle2: 'start to finish', startImage: CUT.home,
+      startText: 'Building a home usually means running after an architect, a contractor, an electrician and an interior designer. We bring that work together, so you always know who is responsible, what happens next and what it costs.',
+      stages: [
+        {name: 'Planning & design', text: 'Floor plans, elevation, 3D views and working drawings, shaped around your plot, your budget and your family.'},
+        {name: 'Foundation & structure', text: 'Excavation, footings, columns, beams and slabs, built to the structural drawings.'},
+        {name: 'Brickwork & plastering', text: 'Walls raised in line and level, then plastered to a smooth, even base for finishing.'},
+        {name: 'Electrical & plumbing', text: 'Concealed wiring, water and drainage lines, planned with the interiors so points land where you need them.'},
+        {name: 'Flooring & painting', text: 'Tiles, stone and wood flooring, wall finishes, doors and windows.'},
+        {name: 'Interiors & handover', text: 'Kitchen, wardrobes, ceilings and lighting, then a final walkthrough before you get the keys.'}
+      ],
+      processTitle1: 'How we', processTitle2: 'build',
+      process: [
+        {name: 'Site survey and marking', text: 'We measure the plot, check the levels and mark the building lines.'},
+        {name: 'Excavation and footing', text: 'The ground is dug to depth and footings are laid on a firm base.'},
+        {name: 'Column, beam and slab work', text: 'Steel is tied and checked, then the concrete frame goes up floor by floor.'},
+        {name: 'Curing and site checks', text: 'Concrete is kept wet for the time it needs, and each stage is checked before the next.'},
+        {name: 'Masonry and plastering', text: 'Brick walls, service lines and plaster turn the frame into rooms.'},
+        {name: 'Finishing and handover', text: 'Flooring, paint, fittings and interiors, then a walkthrough with you.'}
+      ],
+      promisesTitle1: 'Our construction', promisesTitle2: 'promises',
+      promises: 'Quality cement and steel\nProper curing at each stage\nLine and level checks\nWaterproofing in wet areas\nSafe, concealed wiring\nRegular site supervision',
+      renoTitle1: 'Renovation &', renoTitle2: 'remodelling',
+      renoText: 'A good house rarely needs to come down. We repair what is worn, rework what no longer suits you and give the whole home a new face, inside and out. Drag the handle to see what that can look like.',
+      renoList: 'Crack, plaster and damp repairs\nNew elevation, windows and doors\nWiring and plumbing upgrades\nKitchen, bathroom and layout changes',
+      renoBefore: CUT.before, renoAfter: CUT.after,
+      turnTitle1: 'Turnkey', turnTitle2: 'solutions', turnImage: CUT.turnkey,
+      turnText: 'You approve the design, the scope and the price once. We take care of the rest: materials, trades, supervision, interiors and cleaning. You walk into a finished home.',
+      turnList: 'One agreement for building and interiors\nOne schedule with clear payment stages\nOne person to call\nReady to move in at handover',
+      faqs: [
+        {q: 'What do you need from me to start?', a: 'Your plot or house details, any drawings you already have, a rough budget and when you would like to move in. We then arrange a site visit.'},
+        {q: 'How is the cost worked out?', a: 'It depends on the built-up area, soil and structure, the finishes you choose and the interiors. After a site visit we give you an itemised quotation with payment stages.'},
+        {q: 'Can you work with my architect?', a: 'Yes. We work alongside architects and the specific trades, and can build from drawings you already have.'},
+        {q: 'Can you take on only part of the work?', a: 'Yes. You can choose construction alone, a renovation, interiors for a finished building, or everything together.'}
+      ]
+    },
+    projects: {title1: 'Designs and', title2: 'projects', intro: 'Homes, rooms and workspaces across interiors, construction and renovation. Tap one to see more.'},
+    gallery: {title1: 'The', title2: 'gallery', intro: 'Rooms, details and buildings to help you picture yours. Tap any photo to see it larger.'},
+    quote: {title1: 'Instant', title2: 'quotation', intro: 'Choose your space, rooms and finish for an instant interiors estimate. Building or renovating? Ask us for a site visit instead.'},
     contact: {title1: 'Tell us about', title2: 'your space', intro: 'Share a few details and we will get back to you within one working day to plan a call or site visit.'}
   }
 };
@@ -89,7 +145,7 @@ const DEF_CONTENT = {
 // Text the site shipped with under the old branding. The admin saves every field, so a saved
 // copy of one of these is replaced by the current default; anything the studio wrote itself stays.
 const OLD_CONTENT = {
-  brandSub: 'INTERIORS', email: 'hello@vaaliinteriors.com',
+  brandSub: 'INTERIORS', email: 'hello@vaaliinteriors.com', phone: '+91 90000 00000', whatsapp: '+91 90000 00000', address: 'Studio address, City, State',
   seoDescription: 'Vaali Interiors designs and builds calm, warm homes and workspaces, with an instant online quote.',
   pages: {
     home: {
@@ -100,6 +156,14 @@ const OLD_CONTENT = {
     about: {intro: 'Vaali Interiors is an interior design and build studio. We plan, design and make every space ourselves, so what you approve is exactly what you get.'}
   }
 };
+// The stock photos and lists the site first shipped with. Old pictures no longer exist, so the current defaults take over.
+const oldPicture = u => typeof u === 'string' && /images\.unsplash\.com|cutouts\/(chair-ring|armchair-leather|plant-)/.test(u);
+const OLD_LISTS = ['Meet|Design|Quote|Build|Move in', 'Full home interiors|Modular kitchens|Wardrobes & storage|Bedrooms & living|Offices & commercial|Design consultation'];
+function dropPictures(v) {
+  if (Array.isArray(v)) return v.map(x => oldPicture(x) ? '' : dropPictures(x));
+  if (!isObj(v)) return v;
+  return Object.fromEntries(Object.entries(v).filter(([, x]) => !oldPicture(x) && !(Array.isArray(x) && OLD_LISTS.includes(x.map(i => i?.name).join('|')))).map(([k, x]) => [k, dropPictures(x)]));
+}
 function dropOld(v, old) {
   if (!isObj(v)) return v;
   const o = {...v};
@@ -109,22 +173,26 @@ function dropOld(v, old) {
   }
   return o;
 }
-const mergeContent = saved => mergeDeep(DEF_CONTENT, dropOld(saved, OLD_CONTENT));
+const mergeContent = saved => mergeDeep(DEF_CONTENT, dropPictures(dropOld(saved, OLD_CONTENT)));
 
 const g = (url, caption) => ({url, caption});
 const SAMPLE_PROJECTS = [
-  {id: 'sample-living', title: 'Warm 3 BHK apartment', category: 'Residential', area: 1450, scope: 'Turnkey, full home', summary: 'A calm family home in soft neutrals, walnut and linen, with a low sofa by the window.', story: 'Sample project. Replace it from the admin with your own: add the brief, what you changed and how the family uses the home now.', cover: IMG.living2, gallery: [g(IMG.living2, 'Living room'), g(IMG.living3, 'Lounge corner'), g(IMG.din3, 'Dining nook'), g(IMG.bed2, 'Guest bedroom')], featured: true},
-  {id: 'sample-bedroom', title: 'Arched master suite', category: 'Bedroom', area: 220, scope: 'Bedroom and wardrobe', summary: 'Lit arch niches, an upholstered bed and fluted wood panelling.', story: 'Sample project. Replace it from the admin with your own project story.', cover: IMG.heroBed, gallery: [g(IMG.heroBed, 'Arched headboard wall'), g(IMG.bed1, 'Upholstered bed'), g(IMG.bed3, 'Bedside detail'), g(IMG.bed4, 'Linen layers')], featured: true},
-  {id: 'sample-kitchen', title: 'Matte black kitchen', category: 'Kitchen', area: 140, scope: 'Modular kitchen', summary: 'Handleless matte cabinets, warm oak floors and plenty of daylight.', story: 'Sample project. Replace it from the admin with your own project story.', cover: IMG.kit1, gallery: [g(IMG.kit1, 'Handleless run'), g(IMG.kit2, 'Island and stools'), g(IMG.kit3, 'Tall units'), g(IMG.kit5, 'Clean cupboards')], featured: true},
-  {id: 'sample-dining', title: 'Emerald dining room', category: 'Living', area: 180, scope: 'Design + furnishing', summary: 'Velvet chairs, a round mirror and a sculptural pendant.', story: 'Sample project. Replace it from the admin with your own project story.', cover: IMG.din1, gallery: [g(IMG.din1, 'Dining room'), g(IMG.din2, 'Table setting'), g(IMG.din4, 'Round table'), g(IMG.din5, 'Breakfast corner')]},
-  {id: 'sample-office', title: 'Sunlit studio office', category: 'Office', area: 900, scope: 'Commercial fit-out', summary: 'A quiet workspace with timber tables and soft natural light.', story: 'Sample project. Replace it from the admin with your own project story.', cover: IMG.off1, gallery: [g(IMG.off1, 'Studio table'), g(IMG.off2, 'Home office'), g(IMG.off3, 'Desk detail')]},
-  {id: 'sample-villa', title: 'Garden-view villa', category: 'Villa', area: 3200, scope: 'Turnkey, full villa', summary: 'Generous living spaces opening to the garden, in warm timber and stone.', story: 'Sample project. Replace it from the admin with your own project story.', cover: IMG.living1, gallery: [g(IMG.living1, 'Double-height living'), g(IMG.living6, 'Family lounge'), g(IMG.living4, 'Reading corner'), g(IMG.kit4, 'Pantry')]}
-].map((p, i) => ({...p, location: 'Sample location', year: '2026', order: i + 1, published: true, sample: true}));
+  {id: 'sample-turnkey', title: 'Brickwork to dream home', category: 'Turnkey', scope: 'Construction and interiors', summary: 'One house shown in two halves: the structure as it goes up, and the finished home it becomes.', story: 'This is what turnkey means in one picture. The same team pours the slab, raises the walls, lays the stairs and fits the kitchen, so the interiors are planned before the first brick and nothing has to be broken open later.', cover: CUT.turnkey, gallery: [g(CUT.turnkey, 'From structure to finished home'), g(IMG.villaLiving, 'Living room and open kitchen'), g(CUT.villa, 'Structure and formwork')], featured: true},
+  {id: 'sample-living', title: 'Open living, dining and kitchen', category: 'Interiors', scope: 'Full home interiors', summary: 'Fluted wood, travertine and soft curves in one connected family space.', story: 'The living room, dining table and kitchen share one long room, so the materials do the zoning. Fluted wood marks the TV wall, a carved jaali screens the dining side and a stone island closes the kitchen. Cove lighting ties the three together in the evening.', cover: IMG.loungeTv, gallery: [g(CUT.living, 'The whole space'), g(IMG.loungeTv, 'TV wall with lit shelves'), g(IMG.loungeSofa, 'Curved sofa and stone table'), g(IMG.dining, 'Dining with jaali screen'), g(IMG.island, 'Kitchen island')], featured: true},
+  {id: 'sample-renovation', title: 'An old house, made new', category: 'Renovation', scope: 'Exterior renovation', summary: 'Stained plaster and rusted grilles give way to a clean, warm elevation.', story: 'The structure and the openings stay where they are. The plaster is repaired, the parapet and balcony get a new finish, the grilles make way for new windows, and wood, glass and warm light do the rest.', cover: CUT.after, gallery: [g(CUT.before, 'Before'), g(CUT.after, 'After'), g(IMG.entrance, 'New entrance')], featured: true},
+  {id: 'sample-build', title: 'Two-storey home on site', category: 'Construction', scope: 'New construction', summary: 'Columns, slabs and brickwork for an independent two-storey home.', story: 'At this stage the frame is up, the brick walls are being closed and the next slab is on its supports. This is when line, level and curing matter most, because everything after it depends on them.', cover: CUT.home, gallery: [g(CUT.home, 'Brickwork and scaffolding'), g(CUT.villa, 'Slab formwork'), g(IMG.site, 'Mixing on site')]},
+  {id: 'sample-kitchen', title: 'Sea-green modular kitchen', category: 'Interiors', scope: 'Modular kitchen', summary: 'A U-shaped kitchen with dark counters, white lofts and lit work surfaces.', story: 'Three full walls of storage keep the counters clear. Lights under the wall units brighten the work surface, and white lofts carry the storage up to the ceiling without making the room feel smaller.', cover: IMG.kitchen, gallery: [g(IMG.kitchen, 'U-shaped layout'), g(IMG.island, 'Island option')]},
+  {id: 'sample-pooja', title: 'Carved mandir and pooja room', category: 'Interiors', scope: 'Pooja room', summary: 'A carved wooden mandir, and a lit pooja room with wood and jaali panels.', story: 'Two ways to make room for prayer at home: a free-standing carved mandir with glass sides, or a dedicated room with backlit panels and niches.', cover: IMG.pooja, gallery: [g(IMG.pooja, 'Pooja room with lit niches'), g(CUT.mandir, 'Carved wooden mandir')]},
+  {id: 'sample-tv', title: 'Three TV walls', category: 'Interiors', scope: 'Living rooms', summary: 'Blue marble, dark wood and lit timber diamonds.', story: 'The same job done three ways: a marble-look wall with a fluted recess, a dark wood unit with lit side shelves, and a grey wall with timber diamonds and a floating console.', cover: IMG.tvMarble, gallery: [g(IMG.tvMarble, 'Marble-look wall'), g(IMG.tvWood, 'Wood unit with lit shelves'), g(IMG.tvWall, 'Timber diamonds')]},
+  {id: 'sample-office', title: 'Walnut home office', category: 'Office', scope: 'Office interiors', summary: 'A long timber desk, fluted panelling and warm shelf lighting.', story: 'The desk faces into the room with the window to one side, so there is daylight without glare on the screen. Closed cabinets keep papers out of sight below the lit shelves.', cover: IMG.desk, gallery: [g(CUT.office, 'The whole room'), g(IMG.desk, 'Desk and panelling'), g(IMG.shelves, 'Lit shelves'), g(IMG.study, 'Study room option')]}
+].map((p, i) => ({...p, order: i + 1, published: true, sample: true}));
 const SAMPLE_GALLERY = [
-  [IMG.living2, 'Living room', 'Living'], [IMG.heroBed, 'Arched bedroom wall', 'Bedroom'], [IMG.kit2, 'Island kitchen', 'Kitchen'], [IMG.din1, 'Emerald dining', 'Dining'],
-  [IMG.living3, 'Neutral lounge', 'Living'], [IMG.bed1, 'Upholstered bed', 'Bedroom'], [IMG.kit1, 'Matte black kitchen', 'Kitchen'], [IMG.off1, 'Studio workspace', 'Office'],
-  [IMG.chairYellow, 'Accent chair', 'Details'], [IMG.din3, 'Dining set', 'Dining'], [IMG.living5, 'Tidy living room', 'Living'], [IMG.bed2, 'Timber bed', 'Bedroom'],
-  [IMG.kit3, 'Tall units', 'Kitchen'], [IMG.off2, 'Home office', 'Office'], [IMG.living6, 'Leather sectional', 'Living'], [IMG.din2, 'Wooden dining', 'Dining']
+  [IMG.loungeTv, 'Fluted TV wall', 'Living'], [CUT.turnkey, 'From brickwork to home', 'Construction'], [IMG.kitchen, 'Sea-green kitchen', 'Kitchen'], [CUT.wardrobe, 'Wardrobe with lit shelves', 'Wardrobes'],
+  [IMG.tvMarble, 'Marble-look TV wall', 'Living'], [CUT.mandir, 'Carved wooden mandir', 'Pooja'], [CUT.after, 'Renovated elevation', 'Renovation'], [IMG.loungeSofa, 'Curved sofa and stone table', 'Living'],
+  [CUT.villa, 'Slab formwork on site', 'Construction'], [IMG.dining, 'Dining with jaali screen', 'Dining'], [IMG.desk, 'Walnut desk', 'Office'], [IMG.pooja, 'Pooja room with lit niches', 'Pooja'],
+  [IMG.wardrobeOpen, 'Open wardrobe', 'Wardrobes'], [IMG.island, 'Kitchen island', 'Kitchen'], [CUT.before, 'Before renovation', 'Renovation'], [IMG.tvWood, 'Wood TV unit', 'Living'],
+  [CUT.home, 'Two-storey home on site', 'Construction'], [IMG.shelves, 'Lit shelves', 'Office'], [IMG.tvWall, 'Timber diamond wall', 'Living'], [IMG.study, 'Study room', 'Office'],
+  [IMG.entrance, 'New entrance', 'Renovation'], [CUT.living, 'Living, dining and kitchen', 'Living']
 ].map(([url, caption, category], i) => ({id: 'sg' + i, url, caption, category, order: i + 1, published: true, sample: true}));
 
 /* ---------- helpers ---------- */
@@ -176,7 +244,7 @@ async function load() {
 const saveLead = item => api('lead', item);
 
 /* ---------- layout ---------- */
-const PAGES = [['/', 'Home'], ['/about', 'Studio'], ['/services', 'Services'], ['/projects', 'Projects'], ['/gallery', 'Gallery'], ['/contact', 'Contact']];
+const PAGES = [['/', 'Home'], ['/about', 'Studio'], ['/services', 'Services'], ['/construction', 'Construction'], ['/projects', 'Projects'], ['/gallery', 'Gallery'], ['/contact', 'Contact']];
 const bn = () => (tc(S.content.brand || 'Vaali') + ' ' + tc(S.content.brandSub || '').replace(/\bAnd\b/g, 'and')).trim();
 const waLink = text => { let n = digits(S.content.whatsapp || S.content.phone); if (n.length === 10) n = '91' + n; return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(text) : ''; };
 // One image per theme; site.css shows the matching one.
@@ -186,7 +254,7 @@ const ownArt = c => c.brand === DEF_CONTENT.brand;
 const logoHTML = c => safeUrl(c.logo) ? `<img src="${esc(c.logo)}" alt="${esc(bn())}">` : `<span class="mark">${themed('mark', 419, 240)}</span><span class="name">${ownArt(c) ? themed('name', 768, 160) : `<b>${esc(c.brand || 'VAALI')}</b>`}</span>`;
 function renderChrome() {
   const c = S.content, page = document.body.dataset.page;
-  const cur = {home: '/', about: '/about', services: '/services', projects: '/projects', project: '/projects', gallery: '/gallery', contact: '/contact'}[page];
+  const cur = {home: '/', about: '/about', services: '/services', construction: '/construction', projects: '/projects', project: '/projects', gallery: '/gallery', contact: '/contact'}[page];
   const logo = logoHTML(c);
   $('nav').innerHTML = `<div class="wrap"><a class="logo" href="/" aria-label="${esc(bn())} home">${logo}</a>
     <nav class="links" id="links" aria-label="Main">${PAGES.map(([h, l]) => `<a href="${h}" ${h === cur ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
@@ -206,7 +274,7 @@ function renderChrome() {
       ${soc.length ? `<div><h4>Follow</h4>${soc.map(s => `<a href="${esc(s[1])}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</div>` : ''}
     </div>
     <div class="wordmark" aria-hidden="true">${esc(c.brand || 'VAALI')}</div>
-    <div class="legal"><span>© ${new Date().getFullYear()} ${esc(bn())}. All rights reserved.</span><span>Designed and maintained by <a href="https://www.liuantum.com" target="_blank" rel="noopener">Liuantum LLP</a></span><span>Photos: Unsplash · <a href="/admin">Admin</a></span></div></div>`;
+    <div class="legal"><span>© ${new Date().getFullYear()} ${esc(bn())}. All rights reserved.</span><span>Designed and maintained by <a href="https://www.liuantum.com" target="_blank" rel="noopener">Liuantum LLP</a></span><span><a href="/admin">Admin</a></span></div></div>`;
   const wa = waLink(`Hi ${bn()}, I'd like to talk about my space.`);
   bottomNav(c, tel, wa, page);
   const w = $('wa');
@@ -296,5 +364,5 @@ function closeLb() { $('lb')?.classList.remove('open'); }
 
 addEventListener('scroll', () => $('nav')?.classList.toggle('scrolled', scrollY > 12), {passive: true});
 
-window.V = {setTheme, getTheme, themeBtn, U, IMG, CUT, DEF_CONTENT, DEF_PRICING, SAMPLE_PROJECTS, SAMPLE_GALLERY, S, api, load, onData, saveLead, calcQuote, esc, safeUrl, inr, lakh, digits, tc, mergeDeep, mergeContent, logoHTML, fmtDate, newId, $, bn, waLink, renderChrome, reveal, tilt, parallax, toast, lightbox, slug, byOrder};
+window.V = {setTheme, getTheme, themeBtn, IMG, CUT, isCut, DEF_CONTENT, DEF_PRICING, SAMPLE_PROJECTS, SAMPLE_GALLERY, S, api, load, onData, saveLead, calcQuote, esc, safeUrl, inr, lakh, digits, tc, mergeDeep, mergeContent, logoHTML, fmtDate, newId, $, bn, waLink, renderChrome, reveal, tilt, parallax, toast, lightbox, slug, byOrder};
 }
