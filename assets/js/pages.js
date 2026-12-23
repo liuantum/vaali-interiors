@@ -50,9 +50,14 @@ function home() {
       <div class="actions"><a class="btn" href="/quote">Get an instant quote <span class="dot">→</span></a><a class="btn ghost" href="/projects">See our work</a></div>
       <div class="chips">${(h.heroChips || []).map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div></div>
     <div class="stage rv" id="stage">
-      <div class="scene" aria-hidden="true"><div class="layer halo" data-depth=".3"></div>
-      <img class="layer cut cut-main" data-depth="1" src="${esc(safeUrl(h.heroCutout) || CUT.turnkey)}" alt=""></div>
-      <div class="herofacts"><div><b>${esc(h.cardValue)}</b><span>${esc(h.cardLabel)}</span></div>${c.warrantyValue ? `<div><b>${esc(c.warrantyValue)}</b><span>${esc(c.warrantyLabel)}</span></div>` : ''}</div>
+      <div class="scene">
+        <div class="layer sun float b" data-depth=".2"></div>
+        <svg class="layer ring spin" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--brass2)" stroke-dasharray="2 5"/><circle cx="50" cy="4" r="4" fill="var(--brass)"/></svg>
+        <div class="layer halo" data-depth=".3"></div>
+        <img class="layer cut cut-main" data-depth="1" src="${esc(safeUrl(h.heroCutout) || CUT.turnkey)}" alt="">
+        ${h.cardValue ? `<div class="layer herocard glass float" data-depth=".7"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="var(--solid)"/><path d="M13 21l5 5 9-11" stroke="var(--on-solid)" stroke-width="2.4" fill="none"/></svg><div><b>${esc(h.cardValue)}</b><span>${esc(h.cardLabel)}</span></div></div>` : ''}
+      </div>
+      ${c.warrantyValue ? `<div class="herofacts"><b>${esc(c.warrantyValue)}</b><span>${esc(c.warrantyLabel)}</span></div>` : ''}
     </div></div></section>
   <div class="marquee" aria-hidden="true"><div class="track">${(() => { const it = (P('services').items || []).map(s => `<span>${esc(s.name)}</span>`).join(''); return it + it; })()}</div></div>
   <section class="band"><div class="wrap split">
