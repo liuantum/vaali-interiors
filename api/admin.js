@@ -4,6 +4,7 @@ import '../assets/js/quotation.js';
 import {hasStore, getJSON, setJSON, hgetall, hget, quoteNumber, hset, hsetMany, hdel, storeWorks, send, body, clean, safeId, limit} from './_lib.js';
 import {checkPassword, currentAdmin, okEmail, passwordProblem, sessionCookie, setEmail, setPassword, setupPassword, tidyEmail} from './_account.js';
 import {getAdmin} from './_db.js';
+import {uploadsWork} from './_files.js';
 import {mailSet, sendMail} from './_mail.js';
 const {normalize, publicView, qdocWith} = globalThis.VQ;
 // What the customer sees, without bookkeeping fields, to tell whether an edit is a new revision.
@@ -14,8 +15,8 @@ export default async function handler(req, res) {
   if (!hasStore()) return b.action === 'me' ? send(res, 200, {admin: false, account: false, setupPassword: !!setupPassword(), storage: false, uploads: false, mail: mailSet()}) : send(res, 503, {error: 'Connect the MySQL database in Hostinger first'});
   try {
     if (b.action === 'me') {
-      const storage = await storeWorks(), a = storage && await currentAdmin(req);
-      return send(res, 200, {admin: !!a, account: storage && !!(await getAdmin()), setupPassword: !!setupPassword(), storage, uploads: storage, mail: mailSet(), ...(a ? {email: a.email} : {})});
+      const [storage, uploads] = await Promise.all([storeWorks(), uploadsWork()]), a = storage && await currentAdmin(req);
+      return send(res, 200, {admin: !!a, account: storage && !!(await getAdmin()), setupPassword: !!setupPassword(), storage, uploads, mail: mailSet(), ...(a ? {email: a.email} : {})});
     }
     const me = await currentAdmin(req);
     if (!me) return send(res, 401, {error: 'Please sign in again'});

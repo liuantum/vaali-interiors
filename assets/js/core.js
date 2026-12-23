@@ -129,7 +129,7 @@ const SAMPLE_GALLERY = [
 
 /* ---------- helpers ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const safeUrl = u => (typeof u === 'string' && (/^https:\/\//.test(u) || /^\/(assets|api)\//.test(u))) ? u : '';
+const safeUrl = u => (typeof u === 'string' && (/^https:\/\//.test(u) || /^\/(assets|uploads)\//.test(u))) ? u : '';
 const inr = v => '₹' + Math.round(v).toLocaleString('en-IN');
 const lakh = v => v >= 1e7 ? '₹' + (v / 1e7).toFixed(2).replace(/\.?0+$/, '') + ' Cr' : v >= 1e5 ? '₹' + (v / 1e5).toFixed(1).replace(/\.0$/, '') + ' L' : inr(v);
 const digits = s => String(s || '').replace(/\D/g, '');

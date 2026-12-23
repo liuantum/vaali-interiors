@@ -131,7 +131,7 @@ async function shrink(file) {
   } catch { return file; }
 }
 async function upload(file) {
-  if (!A.me?.uploads) throw new Error('Connect the MySQL database to upload photos. You can paste a photo link instead.');
+  if (!A.me?.uploads) throw new Error('The uploads folder is not ready on the server. You can paste a photo link instead.');
   const f = await shrink(file);
   const r = await fetch('/api/upload?name=' + encodeURIComponent(file.name || 'photo'), {method: 'POST', headers: {'Content-Type': f.type || file.type}, body: f, credentials: 'same-origin'});
   const j = await r.json().catch(() => ({}));
@@ -241,7 +241,7 @@ function loginView() {
   onForm('rform', 'Saving…', async () => { await api('password', {action: 'reset', token, password: twice('np', 'np2')}); clearToken(); A.lview = ''; await boot(); toast('Password changed. You are signed in.'); });
 }
 const setupList = () => { const m = A.me || {}; const row = (ok, t, h) => `<li class="${ok ? 'ok' : ''}"><b>${ok ? '✓' : '○'}</b><div><span>${t}</span>${ok ? '' : `<small>${h}</small>`}</div></li>`;
-  return `<ul class="setup">${row(m.storage, 'MySQL database', 'In Hostinger, open Databases, create a Hostinger MySQL database and add it to this app.')}${row(m.account || m.setupPassword, 'First password', 'In Hostinger, open Environment variables and add ADMIN_PASSWORD. You use it once, to create your admin account.')}${row(m.mail, 'Password reset emails', 'In Hostinger, open Environment variables and add SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD.')}</ul>`; };
+  return `<ul class="setup">${row(m.storage, 'MySQL database', 'In Hostinger, open Databases, create a Hostinger MySQL database and add it to this app.')}${m.storage && !m.uploads ? row(false, 'Uploads folder', 'The app cannot write to its uploads folder. In Hostinger File Manager, create a folder named uploads inside your domain folder.') : ''}${row(m.account || m.setupPassword, 'First password', 'In Hostinger, open Environment variables and add ADMIN_PASSWORD. You use it once, to create your admin account.')}${row(m.mail, 'Password reset emails', 'In Hostinger, open Environment variables and add SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD.')}</ul>`; };
 
 /* ---------- login & security ---------- */
 function account() {
@@ -265,7 +265,7 @@ function overview() {
   const quote = (d, why) => `<button class="lrow" data-qopen="${esc(d.id)}"><div><b>${esc(d.customer.name)}</b><span class="muted">${why} · ${inr(Q.totals(d).total)}</span></div>${Q.chip(d)}</button>`;
   const due = L.filter(l => { const m = A.d.meta[l.id]; return m?.follow && m.follow <= today && !['won', 'lost'].includes(m.status); });
   const todo = [...by('changes').map(d => quote(d, 'Asked for changes')), ...by('review').map(d => quote(d, 'Check and confirm')), ...due.map(l => `<button class="lrow" data-openlead="${esc(l.id)}"><div><b>${esc(l.name)}</b><span class="muted">Follow up${A.d.meta[l.id].follow < today ? ', overdue' : ' today'}</span></div><span class="st">Call</span></button>`)];
-  const ready = A.me.storage && A.me.mail;
+  const ready = A.me.storage && A.me.uploads && A.me.mail;
   return `<div class="ph"><div><h1>Overview</h1><p class="sub">What needs you today, and how quotations are doing.</p></div><button class="btn sm" id="qnew">+ New quotation</button></div>
     <div class="stats4">${card(newLeads(), 'New enquiries', 'not contacted yet', 'leads')}${card(by('review').length + by('changes').length, 'To review', 'quotations', 'quotes')}${card(lakh(sum(open)), 'Awaiting reply', open.length + ' quotation' + (open.length === 1 ? '' : 's'), 'quotes')}${card(lakh(sum(won)), 'Accepted', won.length + ' quotation' + (won.length === 1 ? '' : 's'), 'quotes')}</div>
     ${ready ? '' : `<section class="panel"><h3>Finish setting up</h3>${setupList()}</section>`}

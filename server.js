@@ -7,10 +7,10 @@ import lead from './api/lead.js';
 import login from './api/login.js';
 import logout from './api/logout.js';
 import password from './api/password.js';
-import photo from './api/photo.js';
 import quotation from './api/quotation.js';
 import site from './api/site.js';
 import upload from './api/upload.js';
+import {uploadDir} from './api/_files.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -22,9 +22,10 @@ app.use((req, res, next) => {
 
 const api = {admin, lead, login, logout, password, quotation, site, upload};
 for (const [name, handler] of Object.entries(api)) app.all('/api/' + name, handler);
-app.get('/api/photo/:id', photo);
 app.use('/api', (req, res) => res.status(404).json({error: 'Not found'}));
 
+// Uploaded photos have unique names and never change, so browsers may keep them.
+app.use('/uploads', express.static(uploadDir, {maxAge: '1y', immutable: true, index: false, redirect: false}), (req, res) => res.status(404).type('txt').send('Not found'));
 app.use('/assets/img', express.static(path.join(root, 'assets/img'), {maxAge: '1d'}));
 app.use('/assets', express.static(path.join(root, 'assets'), {maxAge: 0}));
 app.use('/assets', (req, res) => res.status(404).type('txt').send('Not found'));

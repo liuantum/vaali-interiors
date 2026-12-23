@@ -32,7 +32,7 @@ Multi-page, light-theme website with an instant quotation and a full admin. Plai
 - `assets/img/brand/` logo artwork (light and dark versions) and browser icons
 - `assets/img/cutouts/` background-removed furniture and plant cutouts (from Unsplash photos)
 - `server.js` web server and page routes
-- `api/` site, lead, quotation, login, logout, password, admin, upload, photo (`api/_db.js` MySQL storage, `api/_account.js` admin account and sessions, `api/_mail.js` SMTP email, `api/_lib.js` shared helpers)
+- `api/` site, lead, quotation, login, logout, password, admin, upload (`api/_db.js` MySQL storage, `api/_files.js` uploads folder, `api/_account.js` admin account and sessions, `api/_mail.js` SMTP email, `api/_lib.js` shared helpers)
 
 ## Hostinger setup
 1. Add the site as a Node.js app (upload the ZIP or connect the GitHub repo). Framework: Express, Node 22, entry file `server.js`, package manager npm, build command and output directory empty.
@@ -45,7 +45,9 @@ Multi-page, light-theme website with an instant quotation and a full admin. Plai
 
 Locked out with no working email: in phpMyAdmin, delete the row in `vaali_admins`, set `ADMIN_PASSWORD`, restart, and sign in again. Nothing else is lost.
 
-Uploaded photos are stored in MySQL, because Hostinger replaces the app's files on every deploy.
+Uploaded photos are saved as files in `/home/<user>/domains/<domain>/uploads` and served at `/uploads/…`. That folder is outside `hbuilds`, which Hostinger replaces on every deploy, so photos stay. It is created automatically; set `UPLOAD_DIR` to use another folder. Database backups do not include it, so back up both.
+
+`database.sql` holds the tables. The app runs it by itself; you can also import it in phpMyAdmin.
 
 Run locally: `npm install`, then `DATABASE_URL=mysql://user:password@127.0.0.1:3306/name ADMIN_PASSWORD=… npm start`.
 
