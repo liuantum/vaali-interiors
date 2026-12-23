@@ -1,4 +1,4 @@
-/* Vaali Interiors — page renderers */
+/* Vaali Design and Build — page renderers */
 {
 const {S, CUT, esc, safeUrl, inr, lakh, digits, $, bn, waLink, calcQuote, saveLead, newId, reveal, tilt, parallax, toast, lightbox, slug} = V;
 const C = () => S.content, P = k => S.content.pages[k] || {};
@@ -220,14 +220,14 @@ async function submitLead(kind, f, noteId, form) {
   const note = $(noteId);
   if (!f.name || digits(f.phone).length < 8) { note.className = 'formnote err'; note.textContent = 'Please add your name and a phone number we can call.'; return; }
   const item = {id: newId(kind === 'quote' ? 'VQ' : 'VE'), kind, ...f};
-  if (kind === 'quote') { const {lines, total, low, high, area, weeks, finish, scope, gst} = lastQ; item.quote = {lines, total, low, high, area, weeks, finish, scope, gst}; }
+  if (kind === 'quote') { const {lines, total, low, high, area, weeks, finish, scope, gst} = lastQ; item.quote = {lines, total, low, high, area, weeks, finish, scope, gst}; const {mode, home, rooms, area: a, areaTouched, ctype, finish: fi, scope: sc, addons} = q; item.choices = {mode, home, rooms, area: a, areaTouched, ctype, finish: fi, scope: sc, addons}; }
   const text = kind === 'quote' ? `Hi ${bn()}, I'm ${f.name} (${f.phone}${f.city ? ', ' + f.city : ''}). I'd like a call about my quote ${item.id}: ${inr(lastQ.low)} to ${inr(lastQ.high)}, ${lastQ.scope}${lastQ.scope.includes('Design only') ? '' : ', ' + lastQ.finish}, ${lastQ.area} sq ft.` : `Hi ${bn()}, I'm ${f.name} (${f.phone}${f.city ? ', ' + f.city : ''}). Enquiry: ${f.type}, budget ${f.budget}. ${f.message || ''}`;
   const wa = waLink(text);
   note.className = 'formnote'; note.textContent = 'Saving…';
   try {
-    await saveLead(item);
+    const saved = await saveLead(item);
     note.className = 'formnote ok';
-    note.innerHTML = `Thank you. Your ${kind === 'quote' ? 'quote' : 'enquiry'} is saved as ${esc(item.id)} and our team will call you soon.` + (wa ? ` <a href="${esc(wa)}" target="_blank" rel="noopener">Also send it on WhatsApp</a>` : '');
+    note.innerHTML = `Thank you. Your ${kind === 'quote' ? 'quote' : 'enquiry'} is saved as ${esc(item.id)} and our team will call you soon.` + (saved?.quotation ? `<a class="btn sm" style="margin:12px 0 6px;width:100%" href="/q/${encodeURIComponent(saved.quotation)}">View my itemised quotation →</a>` : '') + (wa ? ` <a href="${esc(wa)}" target="_blank" rel="noopener">Also send it on WhatsApp</a>` : '');
     form.reset();
   } catch {
     note.className = 'formnote';

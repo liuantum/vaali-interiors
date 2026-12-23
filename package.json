@@ -1,8 +1,11 @@
 {
-  "name": "vaali-interiors",
+  "name": "vaali-design-and-build",
   "private": true,
   "type": "module",
-  "description": "Vaali Interiors website with instant quotation and admin",
+  "description": "Vaali Design and Build website with instant quotation and admin",
+  "main": "server.js",
+  "packageManager": "npm@10.9.0",
+  "scripts": {"start": "node server.js"},
   "engines": {"node": ">=20"},
-  "dependencies": {"@vercel/blob": "^3.0.0"}
+  "dependencies": {"express": "^5.0.0", "mysql2": "^3.11.0"}
 }

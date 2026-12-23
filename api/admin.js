@@ -1,25 +1,30 @@
 // POST /api/admin {action, ...}: everything the admin area reads and changes.
-import {hasStore, getJSON, setJSON, hgetall, hset, hdel, redis, P, send, body, clean, safeId, isAdmin, passwordSet} from './_lib.js';
+import crypto from 'node:crypto';
+import '../assets/js/quotation.js';
+import {hasStore, getJSON, setJSON, hgetall, hget, quoteNumber, hset, hsetMany, hdel, storeWorks, send, body, clean, safeId, isAdmin, passwordSet} from './_lib.js';
+const {normalize, publicView, qdocWith} = globalThis.VQ;
+// What the customer sees, without bookkeeping fields, to tell whether an edit is a new revision.
+const visible = d => { const {rev, updatedAt, stage, ...v} = publicView(d); return JSON.stringify(v); };
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, {error: 'Use POST'});
   const b = clean(await body(req)) || {};
-  if (b.action === 'me') return send(res, 200, {admin: isAdmin(req), passwordSet: passwordSet(), storage: hasStore(), uploads: !!process.env.BLOB_READ_WRITE_TOKEN});
+  if (b.action === 'me') return send(res, 200, {admin: isAdmin(req), passwordSet: passwordSet(), ...(await storeWorks().then(ok => ({storage: ok, uploads: ok})))});
   if (!isAdmin(req)) return send(res, 401, {error: 'Please sign in again'});
-  if (!hasStore()) return send(res, 503, {error: 'Connect storage (Upstash Redis) in Vercel first'});
+  if (!hasStore()) return send(res, 503, {error: 'Connect the MySQL database in Hostinger first'});
   try {
     switch (b.action) {
       case 'all': {
-        const [leads, meta, contacts, projects, gallery, content, pricing, flags] = await Promise.all([hgetall('leads'), hgetall('meta'), hgetall('contacts'), hgetall('projects'), hgetall('gallery'), getJSON('content'), getJSON('pricing'), getJSON('flags')]);
+        const [leads, meta, contacts, projects, gallery, content, pricing, flags, quotes, qviews, qseen, qreply] = await Promise.all([hgetall('leads'), hgetall('meta'), hgetall('contacts'), hgetall('projects'), hgetall('gallery'), getJSON('content'), getJSON('pricing'), getJSON('flags'), hgetall('quotes'), hgetall('qviews'), hgetall('qseen'), hgetall('qreply')]);
         const list = o => Object.entries(o).map(([id, x]) => ({...x, id}));
-        return send(res, 200, {leads: Object.values(leads), meta, contacts: list(contacts), projects: list(projects), gallery: list(gallery), content, pricing, flags: flags || {}});
+        return send(res, 200, {leads: Object.values(leads), meta, contacts: list(contacts), projects: list(projects), gallery: list(gallery), content, pricing, flags: flags || {}, quotes: list(quotes), qviews, qseen, qreply});
       }
       case 'saveDoc': if (!['content', 'pricing'].includes(b.kind)) break; await setJSON(b.kind, b.data || {}); return send(res, 200, {ok: true});
       case 'saveProject': await hset('projects', safeId(b.id, 'p'), b.data || {}); await setJSON('flags', {...((await getJSON('flags')) || {}), projects: true}); return send(res, 200, {ok: true});
       case 'deleteProject': await hdel('projects', String(b.id)); return send(res, 200, {ok: true});
       case 'saveMany': { // bulk save for projects or gallery photos (import samples, reorder)
         if (!['projects', 'gallery'].includes(b.kind) || !Array.isArray(b.items)) break;
-        const args = []; for (const it of b.items.slice(0, 200)) { const id = safeId(it?.id, b.kind === 'gallery' ? 'g' : 'p'); args.push(id, JSON.stringify({...it, id})); }
-        if (args.length) await redis('HSET', P + b.kind, ...args);
+        const rows = []; for (const it of b.items.slice(0, 200)) { const id = safeId(it?.id, b.kind === 'gallery' ? 'g' : 'p'); rows.push([id, {...it, id}]); }
+        await hsetMany(b.kind, rows);
         await setJSON('flags', {...((await getJSON('flags')) || {}), [b.kind]: true});
         return send(res, 200, {ok: true});
       }
@@ -28,6 +33,21 @@ export default async function handler(req, res) {
       case 'saveMeta': await hset('meta', String(b.id), b.data || {}); return send(res, 200, {ok: true});
       case 'deleteLead': await hdel('leads', String(b.id)); await hdel('meta', String(b.id)); return send(res, 200, {ok: true});
       case 'addLead': { const it = {...(b.item || {}), id: safeId(b.item?.id, 'VE'), createdAt: Date.now()}; await hset('leads', it.id, it); return send(res, 200, {ok: true, id: it.id}); }
+      case 'saveQuote': { // new quotations get a private link and a number here
+        const old = b.data?.id ? await hget('quotes', String(b.data.id)) : null;
+        if (b.data?.id && !old) return send(res, 404, {error: 'This quotation no longer exists'});
+        const d = normalize({...b.data, id: old?.id || crypto.randomUUID(), no: old?.no, rev: old?.rev || 1, createdAt: old?.createdAt || Date.now(), updatedAt: Date.now()});
+        if (!d.no) d.no = await quoteNumber(qdocWith((await getJSON('content'))?.quoteDoc).prefix);
+        if (old && visible(old) !== visible(d)) d.rev = (Number(old.rev) || 1) + 1;
+        await hset('quotes', d.id, d);
+        if (d.leadId) {
+          const lead = await hget('leads', d.leadId), meta = (await hget('meta', d.leadId)) || {};
+          if (lead && !lead.quotation) await hset('leads', d.leadId, {...lead, quotation: d.id});
+          if (lead && d.stage === 'final' && ['new', 'contacted', 'visit', undefined].includes(meta.status)) await hset('meta', d.leadId, {...meta, status: 'quoted', updatedAt: Date.now()});
+        }
+        return send(res, 200, {ok: true, quote: d});
+      }
+      case 'deleteQuote': for (const k of ['quotes', 'qviews', 'qseen', 'qreply']) await hdel(k, String(b.id)); return send(res, 200, {ok: true});
       case 'saveContact': await hset('contacts', safeId(b.id, 'c'), b.data || {}); return send(res, 200, {ok: true});
       case 'deleteContact': await hdel('contacts', String(b.id)); return send(res, 200, {ok: true});
     }

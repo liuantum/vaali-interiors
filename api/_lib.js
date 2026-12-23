@@ -1,29 +1,12 @@
-// Shared helpers for the Vaali Interiors API (Vercel serverless functions).
+// Shared helpers for the Vaali Design and Build API.
 import crypto from 'node:crypto';
+import * as db from './_db.js';
 
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-export const hasStore = () => !!(URL_ && TOKEN);
-export const P = 'vaali:';
-
-// Run one Redis command through the Upstash REST API.
-export async function redis(...cmd) {
-  if (!hasStore()) throw Object.assign(new Error('Storage is not connected'), {status: 503});
-  const r = await fetch(URL_, {method: 'POST', headers: {Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json'}, body: JSON.stringify(cmd)});
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.error) throw new Error(j.error || 'Storage error');
-  return j.result;
-}
-export const getJSON = async k => { const v = await redis('GET', P + k); return v ? JSON.parse(v) : null; };
-export const setJSON = (k, v) => redis('SET', P + k, JSON.stringify(v));
-export async function hgetall(k) {
-  const a = (await redis('HGETALL', P + k)) || [];
-  const o = {};
-  for (let i = 0; i < a.length; i += 2) { try { o[a[i]] = JSON.parse(a[i + 1]); } catch {} }
-  return o;
-}
-export const hset = (k, f, v) => redis('HSET', P + k, f, JSON.stringify(v));
-export const hdel = (k, f) => redis('HDEL', P + k, f);
+export const {hasStore, storeWorks} = db;
+// Single documents (content, pricing, flags) and collections (leads, quotes, projects…).
+export const getJSON = k => db.get('doc', k);
+export const setJSON = (k, v) => db.set('doc', k, v);
+export const hgetall = db.all, hget = db.get, hset = db.set, hsetMany = db.setMany, hdel = db.del, hhas = db.has, hincr = db.increment;
 
 export function send(res, status, body) {
   res.statusCode = status;
@@ -36,9 +19,8 @@ export const ip = req => String(req.headers['x-forwarded-for'] || req.socket?.re
 // Simple fixed-window rate limit; returns true when allowed.
 export async function limit(name, key, max, seconds) {
   if (!hasStore()) return true;
-  const k = P + 'rl:' + name + ':' + key;
-  const n = await redis('INCR', k);
-  if (n === 1) await redis('EXPIRE', k, seconds);
+  const win = Math.floor(Date.now() / 1000 / seconds), n = await db.increment('limit', `${name}:${win}:${String(key).slice(0, 80)}`);
+  if (n === 1 && Math.random() < .05) db.clearOld('limit', 86400).catch(() => {});
   return n <= max;
 }
 
@@ -84,3 +66,9 @@ export function clean(v, depth = 0) {
   return null;
 }
 export const safeId = (s, p) => /^[A-Za-z0-9_-]{3,60}$/.test(String(s || '')) ? String(s) : p + '-' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
+
+// Next quotation number, such as VDB-2026-0007.
+export async function quoteNumber(prefix) {
+  const n = await db.increment('doc', 'quoteSeq'), year = new Date(Date.now() + 5.5 * 36e5).getUTCFullYear();
+  return `${String(prefix || 'VDB').replace(/[^A-Za-z0-9-]/g, '').slice(0, 10) || 'VDB'}-${year}-${String(n).padStart(4, '0')}`;
+}

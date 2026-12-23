@@ -1,5 +1,6 @@
-/* Vaali Interiors — shared data, defaults and layout */
+/* Vaali Design and Build — shared data, defaults and layout */
 {
+const {DEF_PRICING, DEF_QDOC, calcQuote} = VQ; // from quotation.js
 const U = (id, w = 1600) => 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&q=78&w=' + w;
 const IMG = {
   heroBed: U('1766733041960-0de62f403e7b'), living1: U('1600210492493-0946911123ea'), living2: U('1583847268964-b28dc8f51f92'), living3: U('1560448204-e02f11c3d0e2'),
@@ -12,12 +13,13 @@ const IMG = {
 const CUT = {chair: '/assets/img/cutouts/chair-ring.webp', armchair: '/assets/img/cutouts/armchair-leather.webp', plant: '/assets/img/cutouts/plant-zz.webp', monstera: '/assets/img/cutouts/plant-monstera.webp'};
 
 const DEF_CONTENT = {
-  brand: 'VAALI', brandSub: 'INTERIORS', logo: '',
-  phone: '+91 90000 00000', whatsapp: '+91 90000 00000', email: 'hello@vaaliinteriors.com',
+  brand: 'VAALI', brandSub: 'Design and Build', tagline: 'Interior | Construction | Beyond', logo: '',
+  phone: '+91 90000 00000', whatsapp: '+91 90000 00000', email: 'vaalienterprises92@gmail.com',
   address: 'Studio address, City, State', hours: 'Mon to Sat, 10 am to 7 pm', mapLink: '',
   instagram: '', facebook: '', youtube: '', pinterest: '',
   footerTitle1: 'Let’s shape a space', footerTitle2: 'you’ll love coming home to.',
-  seoDescription: 'Vaali Interiors designs and builds calm, warm homes and workspaces, with an instant online quote.',
+  seoDescription: 'Vaali Design and Build: interiors, construction, renovation and turnkey projects for homes and workspaces, with an instant online quote.',
+  quoteDoc: DEF_QDOC,
   stats: [],
   process: [
     {name: 'Meet', text: 'A free call or site visit to understand your space, needs and budget.'},
@@ -40,9 +42,9 @@ const DEF_CONTENT = {
   ],
   pages: {
     home: {
-      heroLabel: 'Interior design & turnkey studio', heroTitle1: 'Spaces that feel', heroTitle2: 'unmistakably yours.',
-      heroText: 'Vaali Interiors designs and builds homes and workspaces that are calm, warm and made to last, from the first sketch to the final cushion.',
-      heroImage: IMG.heroBed, heroCutout: CUT.chair, heroChips: ['Full home interiors', 'Modular kitchens', 'Turnkey execution'],
+      heroLabel: 'Value | Assurance | Aesthetic | Longevity | Integrity', heroTitle1: 'Spaces that feel', heroTitle2: 'unmistakably yours.',
+      heroText: 'Vaali Design and Build creates homes and workspaces that are calm, warm and made to last, from the first sketch to the final cushion.',
+      heroImage: IMG.heroBed, heroCutout: CUT.chair, heroChips: ['Interior', 'Construction', 'Renovation', 'Turnkey Projects'],
       cardValue: '2 min', cardLabel: 'to an itemised estimate',
       introTitle1: 'Designed around', introTitle2: 'the way you live',
       introText: 'We start with how you move through a day: where the light falls in the morning, where everyone gathers at night, what needs a place to hide. Then we shape materials, colour and storage around it, and our own team builds it.',
@@ -53,7 +55,7 @@ const DEF_CONTENT = {
       ctaTitle1: 'Know your budget', ctaTitle2: 'in two minutes', ctaText: 'Pick your rooms, finish and scope and get an itemised estimate instantly. Save it and we’ll call you back.'
     },
     about: {
-      title1: 'A studio for', title2: 'calm, lasting homes', intro: 'Vaali Interiors is an interior design and build studio. We plan, design and make every space ourselves, so what you approve is exactly what you get.',
+      title1: 'A studio for', title2: 'calm, lasting homes', intro: 'Vaali Design and Build takes on interiors, construction, renovation and turnkey projects. We plan, design and make every space ourselves, so what you approve is exactly what you get.',
       image: IMG.living2, storyTitle1: 'Our', storyTitle2: 'story',
       story: 'Vaali began with a simple belief: a well-designed home should feel easy to live in, not just good to look at. Today our designers, carpenters and site team work together under one roof, from the first measurement to the last styling touch.',
       story2: 'Add your studio’s own story here from the admin: when you started, who you are and what you care about.',
@@ -84,41 +86,30 @@ const DEF_CONTENT = {
   }
 };
 
-const DEF_PRICING = {
-  rangePct: 10, gstPct: 18,
-  finishes: [
-    {id: 'essential', name: 'Essential', mult: 1, note: 'Quality laminates, soft-close hardware'},
-    {id: 'premium', name: 'Premium', mult: 1.45, note: 'Veneers, acrylics, branded fittings'},
-    {id: 'luxury', name: 'Luxury', mult: 2.1, note: 'Natural stone, lacquer, designer lighting'}
-  ],
-  scopes: [
-    {id: 'design', name: 'Design only', type: 'sqft', rate: 150, note: 'Layouts, 3D views, drawings'},
-    {id: 'furnish', name: 'Design + furnishing', type: 'mult', rate: 1, note: 'Woodwork, furniture, decor'},
-    {id: 'turnkey', name: 'Turnkey', type: 'mult', rate: 1.3, note: 'Everything, including civil and electrical'}
-  ],
-  rooms: [
-    {id: 'living', name: 'Living room', base: 150000, size: 250}, {id: 'kitchen', name: 'Modular kitchen', base: 180000, size: 110},
-    {id: 'dining', name: 'Dining', base: 60000, size: 120}, {id: 'master', name: 'Master bedroom', base: 140000, size: 180},
-    {id: 'bedroom', name: 'Bedroom', base: 110000, size: 140}, {id: 'kids', name: 'Kids room', base: 120000, size: 130},
-    {id: 'bath', name: 'Bathroom', base: 60000, size: 50}, {id: 'pooja', name: 'Pooja unit', base: 45000, size: 20},
-    {id: 'study', name: 'Study', base: 70000, size: 100}, {id: 'foyer', name: 'Foyer & shoe rack', base: 40000, size: 40},
-    {id: 'balcony', name: 'Balcony', base: 35000, size: 60}
-  ],
-  homes: [
-    {id: '1bhk', name: '1 BHK', area: 600, rooms: {living: 1, kitchen: 1, master: 1, bath: 1, foyer: 1}},
-    {id: '2bhk', name: '2 BHK', area: 1000, rooms: {living: 1, kitchen: 1, dining: 1, master: 1, bedroom: 1, bath: 2, foyer: 1}},
-    {id: '3bhk', name: '3 BHK', area: 1450, rooms: {living: 1, kitchen: 1, dining: 1, master: 1, bedroom: 1, kids: 1, bath: 3, pooja: 1, foyer: 1}},
-    {id: '4bhk', name: '4 BHK', area: 2000, rooms: {living: 1, kitchen: 1, dining: 1, master: 1, bedroom: 2, kids: 1, bath: 4, pooja: 1, study: 1, foyer: 1, balcony: 1}},
-    {id: 'villa', name: 'Villa', area: 3200, rooms: {living: 2, kitchen: 1, dining: 1, master: 1, bedroom: 3, kids: 1, bath: 5, pooja: 1, study: 1, foyer: 1, balcony: 2}}
-  ],
-  commercial: [{id: 'office', name: 'Office', rate: 1600}, {id: 'retail', name: 'Retail / showroom', rate: 2000}, {id: 'cafe', name: 'Café / restaurant', rate: 2400}, {id: 'clinic', name: 'Clinic / salon', rate: 1900}],
-  addons: [
-    {id: 'ceiling', name: 'False ceiling & cove lights', type: 'sqft', rate: 120}, {id: 'paint', name: 'Painting & wall finishes', type: 'sqft', rate: 45},
-    {id: 'electric', name: 'Electrical & lighting', type: 'sqft', rate: 85}, {id: 'smart', name: 'Smart home automation', type: 'flat', rate: 120000},
-    {id: 'decor', name: 'Decor & soft furnishing', type: 'flat', rate: 90000}, {id: 'appliances', name: 'Kitchen appliances', type: 'flat', rate: 180000}
-  ],
-  weeksBase: 5, weeksPerLakh: 0.25
+// Text the site shipped with under the old branding. The admin saves every field, so a saved
+// copy of one of these is replaced by the current default; anything the studio wrote itself stays.
+const OLD_CONTENT = {
+  brandSub: 'INTERIORS', email: 'hello@vaaliinteriors.com',
+  seoDescription: 'Vaali Interiors designs and builds calm, warm homes and workspaces, with an instant online quote.',
+  pages: {
+    home: {
+      heroLabel: 'Interior design & turnkey studio',
+      heroText: 'Vaali Interiors designs and builds homes and workspaces that are calm, warm and made to last, from the first sketch to the final cushion.',
+      heroChips: ['Full home interiors', 'Modular kitchens', 'Turnkey execution']
+    },
+    about: {intro: 'Vaali Interiors is an interior design and build studio. We plan, design and make every space ourselves, so what you approve is exactly what you get.'}
+  }
 };
+function dropOld(v, old) {
+  if (!isObj(v)) return v;
+  const o = {...v};
+  for (const k in old) {
+    if (isObj(old[k])) { if (isObj(o[k])) o[k] = dropOld(o[k], old[k]); }
+    else if (JSON.stringify(o[k]) === JSON.stringify(old[k])) delete o[k];
+  }
+  return o;
+}
+const mergeContent = saved => mergeDeep(DEF_CONTENT, dropOld(saved, OLD_CONTENT));
 
 const g = (url, caption) => ({url, caption});
 const SAMPLE_PROJECTS = [
@@ -159,31 +150,6 @@ const fmtDate = ts => { if (!ts) return ''; const d = new Date(ts); return d.toL
 const newId = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const $ = id => document.getElementById(id);
 
-/* ---------- quote engine ---------- */
-function calcQuote(q, pr) {
-  const fin = pr.finishes.find(f => f.id === q.finish) || pr.finishes[0] || {mult: 1, name: ''};
-  const scope = pr.scopes.find(s => s.id === q.scope) || pr.scopes[1] || {type: 'mult', rate: 1, name: ''};
-  const lines = [];
-  let area = Number(q.area) || 0;
-  if (q.mode === 'commercial') {
-    const c = pr.commercial.find(c => c.id === q.ctype) || pr.commercial[0];
-    if (c && scope.type !== 'sqft') lines.push({name: c.name + ' fit-out, ' + area.toLocaleString('en-IN') + ' sq ft', amt: area * c.rate * fin.mult});
-  } else {
-    for (const r of pr.rooms) {
-      const qty = q.rooms?.[r.id] || 0;
-      if (qty > 0 && scope.type !== 'sqft') lines.push({name: r.name + (qty > 1 ? ' × ' + qty : ''), amt: r.base * qty * fin.mult});
-    }
-    if (q.mode === 'rooms' && !q.areaTouched) area = pr.rooms.reduce((s, r) => s + (q.rooms?.[r.id] || 0) * r.size, 0);
-  }
-  if (scope.type === 'sqft') lines.push({name: 'Design fee, ' + area.toLocaleString('en-IN') + ' sq ft', amt: area * scope.rate});
-  else if (scope.rate !== 1) for (const l of lines) l.amt *= scope.rate;
-  if (scope.type !== 'sqft') for (const a of pr.addons) if (q.addons?.includes(a.id)) lines.push({name: a.name, amt: a.type === 'sqft' ? area * a.rate : a.rate * (a.id === 'decor' ? fin.mult : 1)});
-  const total = lines.reduce((s, l) => s + l.amt, 0);
-  const r = (Number(pr.rangePct) || 0) / 100;
-  const weeks = Math.max(3, Math.round((Number(pr.weeksBase) || 5) + total / 1e5 * (Number(pr.weeksPerLakh) || 0)));
-  return {lines: lines.sort((a, b) => b.amt - a.amt), total, low: total * (1 - r), high: total * (1 + r), area, weeks, finish: fin.name, scope: scope.name, gst: Number(pr.gstPct) || 0};
-}
-
 /* ---------- data ---------- */
 const S = {content: structuredClone(DEF_CONTENT), pricing: structuredClone(DEF_PRICING), projects: SAMPLE_PROJECTS, gallery: SAMPLE_GALLERY, loaded: false, storage: false};
 const subs = [];
@@ -198,7 +164,7 @@ async function api(path, data) {
 const byOrder = (a, b) => (a.order ?? 999) - (b.order ?? 999);
 function applySite(s) {
   S.storage = !!s?.configured;
-  S.content = mergeDeep(DEF_CONTENT, s?.content);
+  S.content = mergeContent(s?.content);
   S.pricing = mergeDeep(DEF_PRICING, s?.pricing);
   S.projects = (s?.projectsSaved ? s.projects : SAMPLE_PROJECTS).filter(p => p.published !== false).sort(byOrder);
   S.gallery = (s?.gallerySaved ? s.gallery : SAMPLE_GALLERY).filter(p => p.published !== false).sort(byOrder);
@@ -207,16 +173,21 @@ async function load() {
   try { applySite(await api('site')); } catch { applySite(null); }
   S.loaded = true; subs.forEach(f => { try { f(); } catch (e) { console.error(e); } });
 }
-async function saveLead(item) { await api('lead', item); }
+const saveLead = item => api('lead', item);
 
 /* ---------- layout ---------- */
 const PAGES = [['/', 'Home'], ['/about', 'Studio'], ['/services', 'Services'], ['/projects', 'Projects'], ['/gallery', 'Gallery'], ['/contact', 'Contact']];
-const bn = () => (tc(S.content.brand || 'Vaali') + ' ' + tc(S.content.brandSub || '')).trim();
+const bn = () => (tc(S.content.brand || 'Vaali') + ' ' + tc(S.content.brandSub || '').replace(/\bAnd\b/g, 'and')).trim();
 const waLink = text => { let n = digits(S.content.whatsapp || S.content.phone); if (n.length === 10) n = '91' + n; return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(text) : ''; };
+// One image per theme; site.css shows the matching one.
+const themed = (name, w, h, alt = '') => ['', '-dark'].map(t => `<img class="${t ? 'on-dark' : 'on-light'}" src="/assets/img/brand/${name}${t}.webp" width="${w}" height="${h}" alt="${esc(alt)}">`).join('');
+// The logo artwork spells out VAALI, so a different name set in the admin falls back to text.
+const ownArt = c => c.brand === DEF_CONTENT.brand;
+const logoHTML = c => safeUrl(c.logo) ? `<img src="${esc(c.logo)}" alt="${esc(bn())}">` : `<span class="mark">${themed('mark', 419, 240)}</span><span class="name">${ownArt(c) ? themed('name', 768, 160) : `<b>${esc(c.brand || 'VAALI')}</b>`}</span>`;
 function renderChrome() {
   const c = S.content, page = document.body.dataset.page;
   const cur = {home: '/', about: '/about', services: '/services', projects: '/projects', project: '/projects', gallery: '/gallery', contact: '/contact'}[page];
-  const logo = safeUrl(c.logo) ? `<img src="${esc(c.logo)}" alt="${esc(bn())}">` : `<span>${esc(c.brand || 'VAALI')}</span><small>${esc(c.brandSub || '')}</small>`;
+  const logo = logoHTML(c);
   $('nav').innerHTML = `<div class="wrap"><a class="logo" href="/" aria-label="${esc(bn())} home">${logo}</a>
     <nav class="links" id="links" aria-label="Main">${PAGES.map(([h, l]) => `<a href="${h}" ${h === cur ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
     <div class="cta">${themeBtn()}<a class="btn sm ghost hide-sm" href="/contact">Book a visit</a><a class="btn sm hide-xs" href="/quote">Instant quote</a>
@@ -228,13 +199,14 @@ function renderChrome() {
     <h2 class="bigline">${esc(c.footerTitle1)} <em>${esc(c.footerTitle2)}</em></h2>
     <div class="actions"><a class="btn" href="/quote">Get an instant quote <span class="dot">→</span></a><a class="btn ghost" href="/contact">Book a site visit</a></div>
     <div class="fcols">
+      <div class="flogo">${logo}${c.tagline ? `<span class="tagline">${esc(c.tagline)}</span>` : ''}</div>
       <div><h4>Explore</h4>${PAGES.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}<a href="/quote">Instant quote</a></div>
       <div><h4>Services</h4>${(c.pages.services.items || []).slice(0, 6).map(s => `<a href="/services#${esc(slug(s.name))}">${esc(s.name)}</a>`).join('')}</div>
       <div><h4>Contact</h4>${tel ? `<a href="tel:+${tel}">${esc(c.phone)}</a>` : ''}${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}<span>${esc(c.address)}</span><span>${esc(c.hours)}</span></div>
       ${soc.length ? `<div><h4>Follow</h4>${soc.map(s => `<a href="${esc(s[1])}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</div>` : ''}
     </div>
     <div class="wordmark" aria-hidden="true">${esc(c.brand || 'VAALI')}</div>
-    <div class="legal"><span>© ${new Date().getFullYear()} ${esc(bn())}. All rights reserved.</span><span>Photos: Unsplash · <a href="/admin">Admin</a></span></div></div>`;
+    <div class="legal"><span>© ${new Date().getFullYear()} ${esc(bn())}. All rights reserved.</span><span>Designed and maintained by <a href="https://www.liuantum.com" target="_blank" rel="noopener">Liuantum LLP</a></span><span>Photos: Unsplash · <a href="/admin">Admin</a></span></div></div>`;
   const wa = waLink(`Hi ${bn()}, I'd like to talk about my space.`);
   bottomNav(c, tel, wa, page);
   const w = $('wa');
@@ -248,7 +220,7 @@ const getTheme = () => document.documentElement.dataset.theme === 'dark' ? 'dark
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
   try { localStorage.setItem('vaali-theme', t); } catch {}
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', t === 'dark' ? '#121010' : '#FAF6F0');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', t === 'dark' ? '#12110F' : '#FDF4EA');
   document.querySelectorAll('.theme').forEach(b => b.setAttribute('aria-label', t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'));
 }
 const SUN = '<svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
@@ -324,5 +296,5 @@ function closeLb() { $('lb')?.classList.remove('open'); }
 
 addEventListener('scroll', () => $('nav')?.classList.toggle('scrolled', scrollY > 12), {passive: true});
 
-window.V = {setTheme, getTheme, themeBtn, U, IMG, CUT, DEF_CONTENT, DEF_PRICING, SAMPLE_PROJECTS, SAMPLE_GALLERY, S, api, load, onData, saveLead, calcQuote, esc, safeUrl, inr, lakh, digits, tc, mergeDeep, fmtDate, newId, $, bn, waLink, renderChrome, reveal, tilt, parallax, toast, lightbox, slug, byOrder};
+window.V = {setTheme, getTheme, themeBtn, U, IMG, CUT, DEF_CONTENT, DEF_PRICING, SAMPLE_PROJECTS, SAMPLE_GALLERY, S, api, load, onData, saveLead, calcQuote, esc, safeUrl, inr, lakh, digits, tc, mergeDeep, mergeContent, logoHTML, fmtDate, newId, $, bn, waLink, renderChrome, reveal, tilt, parallax, toast, lightbox, slug, byOrder};
 }

@@ -1,13 +1,28 @@
-/* Vaali Interiors — admin panel */
+/* Vaali Design and Build — admin panel */
 {
-const {DEF_CONTENT, DEF_PRICING, SAMPLE_PROJECTS, SAMPLE_GALLERY, api, esc, safeUrl, inr, lakh, digits, mergeDeep, fmtDate, newId, $, toast, slug, byOrder, CUT} = V;
-const A = {me: null, d: null, tab: 'overview', sub: 'home', edit: null, leadF: 'all', leadQ: '', open: {}, busy: false};
+const {DEF_CONTENT, DEF_PRICING, SAMPLE_PROJECTS, SAMPLE_GALLERY, api, esc, safeUrl, inr, lakh, digits, mergeDeep, mergeContent, fmtDate, newId, $, toast, slug, byOrder, CUT} = V;
+const A = {me: null, d: null, tab: 'overview', sub: 'home', edit: null, q: null, qDirty: false, opened: new Set(), leadF: 'all', leadQ: '', open: {}, busy: false};
 let C, PR, G, GDel = new Set(), dirty = {content: false, pricing: false, gallery: false};
 const clone = x => structuredClone(x);
 const get = (o, p) => p.reduce((a, k) => a?.[k], o);
 const set = (o, p, v) => { const last = p[p.length - 1]; const t = p.slice(0, -1).reduce((a, k) => a[k] ??= (typeof k === 'number' ? [] : {}), o); t[last] = v; };
 const STATUS = [['new', 'New'], ['contacted', 'Contacted'], ['visit', 'Site visit'], ['quoted', 'Quoted'], ['won', 'Won'], ['lost', 'Lost']];
-const TABS = [['overview', 'Overview'], ['leads', 'Enquiries & quotes'], ['contacts', 'Contacts'], ['projects', 'Projects'], ['gallery', 'Gallery'], ['pages', 'Page content'], ['site', 'Site settings'], ['pricing', 'Quote pricing']];
+const ICON = p => `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const NAV = [
+  ['Work', [
+    ['overview', 'Overview', '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'],
+    ['leads', 'Enquiries', '<path d="M4 5h16v11H9l-5 4z"/>'],
+    ['quotes', 'Quotations', '<path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7M9 7h3"/>'],
+    ['contacts', 'Contacts', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.6c1.900 .9 3 2.800 3 5.400"/>']]],
+  ['Quotation setup', [
+    ['pricing', 'Rates', '<path d="M7 5h11M7 9h11M15 5c0 5-3 7-8 7l7 8"/>'],
+    ['qsetup', 'Wording & rules', '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>']]],
+  ['Website', [
+    ['projects', 'Projects', '<rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="14" y="4" width="6" height="5" rx="1.5"/><rect x="14" y="12" width="6" height="8" rx="1.5"/><rect x="4" y="16" width="7" height="4" rx="1.5"/>'],
+    ['gallery', 'Gallery', '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M4 16l4.500-4.500 4 4 3-3L20 17"/><circle cx="15.500" cy="9" r="1.300"/>'],
+    ['pages', 'Page content', '<path d="M5 5h14M5 10h14M5 15h9M5 19h6"/>'],
+    ['site', 'Site settings', '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/>']]]
+];
 
 /* ---------- schemas ---------- */
 const T = (key, label, o = {}) => ({key, label, type: 'text', ...o});
@@ -39,7 +54,7 @@ const PAGE_SCHEMA = {
 };
 const TX = [['walnut', 'Walnut'], ['trav', 'Travertine'], ['terr', 'Terrazzo'], ['glass', 'Fluted glass'], ['linen', 'Linen'], ['brass', 'Brass'], ['marble', 'Marble'], ['cane', 'Cane']];
 const SITE_SCHEMA = [
-  ['Brand', [T('brand', 'Brand name', {half: 1}), T('brandSub', 'Second word', {half: 1}), IM('logo', 'Logo (optional, replaces the text logo)')]],
+  ['Brand', [T('brand', 'Brand name', {half: 1}), T('brandSub', 'Second line', {half: 1}), T('tagline', 'Line under the footer logo'), IM('logo', 'Logo (optional, replaces the built-in logo)')]],
   ['Contact details', [T('phone', 'Phone', {half: 1}), T('whatsapp', 'WhatsApp number', {half: 1}), T('email', 'Email', {half: 1}), T('hours', 'Opening hours', {half: 1}), TA('address', 'Studio address'), T('mapLink', 'Google Maps link (https://…)')]],
   ['Social links', [T('instagram', 'Instagram link', {half: 1}), T('facebook', 'Facebook link', {half: 1}), T('youtube', 'YouTube link', {half: 1}), T('pinterest', 'Pinterest link', {half: 1})]],
   ['Footer & search', [T('footerTitle1', 'Footer line', {half: 1}), T('footerTitle2', 'Footer line (gold)', {half: 1}), TA('seoDescription', 'Search engine description')]],
@@ -49,13 +64,20 @@ const SITE_SCHEMA = [
   ['Client words', [ARR('testimonials', 'Testimonials', [TA('quote', 'What they said'), T('name', 'Name', {half: 1}), T('place', 'Area or project', {half: 1})], {item: 'testimonial', hint: 'Add real client words only. The section stays hidden while empty.'})]],
   ['FAQs', [ARR('faqs', 'Questions', [T('q', 'Question'), TA('a', 'Answer')], {item: 'question'})]]
 ];
+const QSETUP_SCHEMA = [
+  ['Automatic quotations', [SEL('auto', 'When a visitor saves a quote on the website', [['on', 'Create a quotation and show them the link'], ['off', 'Only save the enquiry']]), NUM('validDays', 'Valid for (days)', {half: 1}), T('prefix', 'Number starts with', {half: 1}), T('gstin', 'GSTIN (shown at the bottom)', {half: 1})]],
+  ['Message to the customer', [TA('message', 'Used for WhatsApp and email. {name}, {link}, {number} and {total} are filled in for you.')]],
+  ['Text on the quotation', [TA('intro', 'Opening note'), LINES('terms', 'Terms and conditions (one per line)')]],
+  ['Payment schedule', [ARR('payments', 'Stages', [T('name', 'Stage', {half: 1}), NUM('pct', 'Percent of total', {half: 1})], {item: 'stage', hint: 'The percentages should add up to 100.'})]]
+];
+const WORK = ARR('work', 'What the price includes', [T('name', 'Item', {half: 1}), NUM('share', 'Share of the price', {half: 1}), T('text', 'Detail')], {item: 'item', hint: 'These become the lines on a quotation. The price is split between them by share.'});
 const PRICING_SCHEMA = [
   ['General', [NUM('rangePct', 'Estimate range ± %', {half: 1}), NUM('gstPct', 'GST %', {half: 1}), NUM('weeksBase', 'Base timeline (weeks)', {half: 1}), NUM('weeksPerLakh', 'Extra weeks per ₹1 lakh', {half: 1, step: .05})]],
   ['Finish levels', [ARR('finishes', 'Finishes', [T('name', 'Name', {half: 1}), NUM('mult', 'Price multiplier', {half: 1, step: .05}), T('note', 'Short note'), T('id', 'Code', {half: 1, code: 1})], {item: 'finish'})]],
   ['Scope of work', [ARR('scopes', 'Scopes', [T('name', 'Name', {half: 1}), SEL('type', 'Priced by', [['mult', 'Multiplier on rooms'], ['sqft', 'Per sq ft (design fee)']], {half: 1}), NUM('rate', 'Multiplier or ₹ per sq ft', {half: 1, step: .05}), T('note', 'Short note', {half: 1}), T('id', 'Code', {half: 1, code: 1})], {item: 'scope'})]],
-  ['Rooms', [ARR('rooms', 'Rooms', [T('name', 'Room', {half: 1}), NUM('base', 'Base price ₹ (essential)', {half: 1}), NUM('size', 'Typical size sq ft', {half: 1}), T('id', 'Code', {half: 1, code: 1})], {item: 'room'})]],
+  ['Rooms', [ARR('rooms', 'Rooms', [T('name', 'Room', {half: 1}), NUM('base', 'Base price ₹ (essential)', {half: 1}), NUM('size', 'Typical size sq ft', {half: 1}), T('id', 'Code', {half: 1, code: 1}), WORK], {item: 'room'})]],
   ['Home sizes', [ARR('homes', 'Layouts', [T('name', 'Name', {half: 1}), NUM('area', 'Area sq ft', {half: 1}), {key: 'rooms', label: 'Rooms (code: count, comma separated)', type: 'roommap'}, T('id', 'Code', {half: 1, code: 1})], {item: 'layout'})]],
-  ['Commercial', [ARR('commercial', 'Space types', [T('name', 'Type', {half: 1}), NUM('rate', '₹ per sq ft (essential)', {half: 1}), T('id', 'Code', {half: 1, code: 1})], {item: 'space type'})]],
+  ['Commercial', [ARR('commercial', 'Space types', [T('name', 'Type', {half: 1}), NUM('rate', '₹ per sq ft (essential)', {half: 1}), T('id', 'Code', {half: 1, code: 1}), WORK], {item: 'space type'})]],
   ['Add-ons', [ARR('addons', 'Add-ons', [T('name', 'Name'), SEL('type', 'Priced', [['sqft', 'Per sq ft'], ['flat', 'Flat amount']], {half: 1}), NUM('rate', 'Rate ₹', {half: 1}), T('id', 'Code', {half: 1, code: 1})], {item: 'add-on'})]]
 ];
 
@@ -82,17 +104,17 @@ function fieldHTML(f, base, obj, root) {
     case 'array': {
       const arr = Array.isArray(v) ? v : [];
       return `<div class="field arr"><div class="arrhead"><b>${esc(f.label)}</b><span class="muted">${arr.length}</span></div>${f.hint ? `<p class="hint">${esc(f.hint)}</p>` : ''}
-        ${arr.map((it, i) => `<div class="item"><div class="itemhead"><span>${esc(it?.name || it?.q || it?.value || it?.title || (f.item + ' ' + (i + 1)))}</span><div class="mini">
-          <button type="button" data-mv="-1" data-root="${root}" data-path="${P(path)}" data-i="${i}" aria-label="Move up" ${i ? '' : 'disabled'}>↑</button><button type="button" data-mv="1" data-root="${root}" data-path="${P(path)}" data-i="${i}" aria-label="Move down" ${i < arr.length - 1 ? '' : 'disabled'}>↓</button><button type="button" data-del="${i}" data-root="${root}" data-path="${P(path)}" aria-label="Delete">✕</button></div></div>
-          <div class="grid">${f.fields.map(sf => fieldHTML(sf, [...path, i], obj, root)).join('')}</div></div>`).join('')}
+        ${arr.map((it, i) => { const key = root + JSON.stringify([...path, i]); return `<details class="item" data-key="${esc(key)}" ${A.opened.has(key) ? 'open' : ''}><summary class="itemhead"><span>${esc(it?.name || it?.q || it?.value || it?.title || (f.item + ' ' + (i + 1)))}</span><div class="mini">
+          <button type="button" data-mv="-1" data-root="${root}" data-path="${P(path)}" data-i="${i}" aria-label="Move up" ${i ? '' : 'disabled'}>↑</button><button type="button" data-mv="1" data-root="${root}" data-path="${P(path)}" data-i="${i}" aria-label="Move down" ${i < arr.length - 1 ? '' : 'disabled'}>↓</button><button type="button" data-del="${i}" data-root="${root}" data-path="${P(path)}" aria-label="Delete">✕</button></div></summary>
+          <div class="grid">${f.fields.map(sf => fieldHTML(sf, [...path, i], obj, root)).join('')}</div></details>`; }).join('')}
         <button type="button" class="btn sm ghost" data-add="${root}" data-path="${P(path)}">+ Add ${esc(f.item)}</button></div>`;
     }
     default: return `<div class="${cls}">${lab}<input ${attrs} value="${esc(v ?? '')}"></div>`;
   }
 }
 const groupsHTML = (groups, base, obj, root) => groups.map(([g, fs]) => `<section class="panel"><h3>${esc(g)}</h3><div class="grid">${fs.map(f => fieldHTML(f, base, obj, root)).join('')}</div></section>`).join('');
-const ROOTS = {content: () => C, pricing: () => PR, edit: () => A.edit};
-const markDirty = root => { if (root === 'edit') A.editDirty = true; else dirty[root] = true; saveBar(); };
+const ROOTS = {content: () => C, pricing: () => PR, edit: () => A.edit, quote: () => A.q};
+const markDirty = root => { if (root === 'edit') A.editDirty = true; else if (root === 'quote') A.qDirty = true; else dirty[root] = true; saveBar(); };
 
 /* ---------- upload ---------- */
 async function shrink(file) {
@@ -107,7 +129,7 @@ async function shrink(file) {
   } catch { return file; }
 }
 async function upload(file) {
-  if (!A.me?.uploads) throw new Error('Connect a Vercel Blob store to upload photos. You can paste a photo link instead.');
+  if (!A.me?.uploads) throw new Error('Connect the MySQL database to upload photos. You can paste a photo link instead.');
   const f = await shrink(file);
   const r = await fetch('/api/upload?name=' + encodeURIComponent(file.name || 'photo'), {method: 'POST', headers: {'Content-Type': f.type || file.type}, body: f, credentials: 'same-origin'});
   const j = await r.json().catch(() => ({}));
@@ -137,36 +159,58 @@ function pick(cut, done) {
   d.onclick = e => { const b = e.target.closest('button'); if (e.target === d || b?.value === 'x') { d.close(); d.remove(); } else if (b?.dataset.u) { done(b.dataset.u); d.close(); d.remove(); } };
 }
 
+/* ---------- dialogs ---------- */
+function dialog(html, cls = '') {
+  const d = document.createElement('dialog'); d.className = 'sheet ' + cls; d.innerHTML = html; document.body.append(d); d.showModal();
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) d.close(); });
+  d.addEventListener('close', () => d.remove());
+  return d;
+}
+const ask = (text, yes = 'Yes') => new Promise(done => {
+  const d = dialog(`<div class="dbody"><p class="askt">${esc(text)}</p></div><div class="dfoot"><div class="row"><button type="button" class="btn sm ghost" data-x>Cancel</button><button type="button" class="btn sm" data-yes>${esc(yes)}</button></div></div>`, 'small');
+  let ok = false; d.querySelector('[data-yes]').onclick = () => { ok = true; d.close(); };
+  d.addEventListener('close', () => done(ok));
+});
+const askLinks = () => new Promise(done => {
+  const d = dialog('<div class="dhead"><h2>Add photos by link</h2><button type="button" class="round" data-x aria-label="Close">✕</button></div><div class="dbody"><div class="field"><label for="lks">Photo links, one per line</label><textarea id="lks" rows="4" placeholder="https://…"></textarea></div></div><div class="dfoot"><div class="row"><button type="button" class="btn sm" data-yes>Add photos</button></div></div>');
+  let v = ''; d.querySelector('[data-yes]').onclick = () => { v = d.querySelector('#lks').value; d.close(); };
+  d.addEventListener('close', () => done(v));
+});
+
 /* ---------- shell ---------- */
 function shell(inner) {
   const nl = newLeads();
-  $('app').innerHTML = `<aside class="side"><a class="alogo" href="/" target="_blank" rel="noopener"><b>${esc(C.brand || 'VAALI')}</b><small>Admin</small></a>
-    <nav>${TABS.map(([k, l]) => `<button data-tab="${k}" aria-current="${A.tab === k}">${l}${k === 'leads' && nl ? `<span class="pill">${nl}</span>` : ''}</button>`).join('')}</nav>
+  const nq = Q.list().filter(d => ['review', 'changes'].includes(Q.state(d))).length, count = {leads: nl, quotes: nq};
+  $('app').innerHTML = `<aside class="side"><a class="logo" href="/" target="_blank" rel="noopener" aria-label="Open the website">${V.logoHTML(C)}</a>
+    <nav aria-label="Admin">${NAV.map(([g, tabs]) => `<div class="navg"><span>${g}</span>${tabs.map(([k, l, ic]) => `<button data-tab="${k}" ${A.tab === k ? 'aria-current="true"' : ''}>${ICON(ic)}<span>${l}</span>${count[k] ? `<span class="pill">${count[k]}</span>` : ''}</button>`).join('')}</div>`).join('')}</nav>
     <div class="sidefoot"><div class="themerow"><span>Theme</span>${V.themeBtn()}</div><a href="/" target="_blank" rel="noopener">View website ↗</a><button id="logout">Sign out</button></div></aside>
     <section class="mainp" id="mainp">${inner}</section><div class="savebar" id="savebar" hidden></div>`;
   saveBar();
+  const cur = document.querySelector('.side nav [aria-current]'), nav = document.querySelector('.side nav');
+  if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - 60;
 }
 const newLeads = () => (A.d?.leads || []).filter(l => (A.d.meta[l.id]?.status || 'new') === 'new').length;
 function saveBar() {
   const b = $('savebar'); if (!b) return;
-  const k = A.edit ? 'edit' : A.tab === 'pricing' ? 'pricing' : A.tab === 'gallery' ? 'gallery' : ['pages', 'site'].includes(A.tab) ? 'content' : '';
-  const on = k === 'edit' ? A.editDirty : dirty[k];
+  const k = A.edit ? 'edit' : A.q ? 'quote' : A.tab === 'pricing' ? 'pricing' : A.tab === 'gallery' ? 'gallery' : ['pages', 'site', 'qsetup'].includes(A.tab) ? 'content' : '';
+  const on = k === 'edit' ? A.editDirty : k === 'quote' ? A.qDirty : dirty[k];
   b.hidden = !on;
-  if (on) b.innerHTML = `<span>You have unsaved changes</span><button class="btn sm ghost" data-discard="${k}">Discard</button><button class="btn sm" data-save="${k}">${k === 'edit' ? 'Save project' : 'Save changes'}</button>`;
+  if (on) b.innerHTML = `<span>You have unsaved changes</span><button class="btn sm ghost" data-discard="${k}">Discard</button><button class="btn sm" data-save="${k}">${k === 'edit' ? 'Save project' : k === 'quote' ? 'Save quotation' : 'Save changes'}</button>`;
 }
 function render() {
   if (!A.me?.admin) return loginView();
-  const R = {overview, leads, contacts, projects, gallery, pages, site, pricing};
-  shell(A.edit ? projectEditor() : R[A.tab]());
+  const R = {overview, leads, quotes: Q.view, contacts, projects, gallery, pages, site, pricing, qsetup};
+  shell(A.edit ? projectEditor() : A.q ? Q.editor() : R[A.tab]());
 }
-function warnUnsaved() { return (dirty.content || dirty.pricing || dirty.gallery || A.editDirty) ? confirm('You have unsaved changes. Leave without saving?') : true; }
+const unsaved = () => dirty.content || dirty.pricing || dirty.gallery || A.editDirty || A.qDirty;
+const warnUnsaved = async () => !unsaved() || await ask('You have unsaved changes. Leave without saving?', 'Leave');
 
 /* ---------- login ---------- */
 function loginView() {
   const m = A.me || {};
   document.body.classList.add('lg');
-  $('app').innerHTML = `<div class="login"><div class="ltheme">${V.themeBtn()}</div><div class="lcard"><img class="lcut" src="${CUT.chair}" alt=""><div class="alogo"><b>${esc(C?.brand || 'VAALI')}</b><small>Admin</small></div>
-    ${!m.passwordSet ? `<h1>Set up <em>admin</em></h1><p>Add an environment variable named <code>ADMIN_PASSWORD</code> in your Vercel project (Settings › Environment Variables), then redeploy. You'll sign in here with that password.</p>${setupList()}`
+  $('app').innerHTML = `<div class="login"><div class="ltheme">${V.themeBtn()}</div><div class="lcard"><img class="lcut" src="${CUT.chair}" alt=""><div class="logo">${V.logoHTML(C)}</div>
+    ${!m.passwordSet ? `<h1>Set up <em>admin</em></h1><p>Add an environment variable named <code>ADMIN_PASSWORD</code> in Hostinger (your website › Environment variables), then restart the app. You'll sign in here with that password.</p>${setupList()}`
     : `<h1>Welcome <em>back</em></h1><p class="muted">Sign in to manage projects, photos, page content and enquiries.</p>
     <form id="lform"><div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div><button class="btn" style="width:100%">Sign in</button><div class="formnote" id="lnote" role="status"></div></form>`}
     <a class="muted back" href="/">← Back to website</a></div></div>`;
@@ -176,17 +220,24 @@ function loginView() {
   });
 }
 const setupList = () => { const m = A.me || {}; const row = (ok, t, h) => `<li class="${ok ? 'ok' : ''}"><b>${ok ? '✓' : '○'}</b><div><span>${t}</span>${ok ? '' : `<small>${h}</small>`}</div></li>`;
-  return `<ul class="setup">${row(m.passwordSet, 'Admin password', 'Add ADMIN_PASSWORD in Vercel › Settings › Environment Variables, then redeploy.')}${row(m.storage, 'Database (Upstash Redis)', 'Vercel › Storage › add Upstash for Redis and connect it to this project, then redeploy.')}${row(m.uploads, 'Photo uploads (Vercel Blob)', 'Vercel › Storage › create a public Blob store and connect it, then redeploy. Until then, paste photo links.')}</ul>`; };
+  return `<ul class="setup">${row(m.passwordSet, 'Admin password', 'In Hostinger, open Environment variables, add ADMIN_PASSWORD, then restart the app.')}${row(m.storage, 'MySQL database', 'In Hostinger, open Databases, create a Hostinger MySQL database and add it to this app. Photos are stored there too.')}</ul>`; };
 
 /* ---------- overview ---------- */
+const stOf = l => A.d.meta[l.id]?.status || 'new';
 function overview() {
-  const L = [...A.d.leads].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)), wk = Date.now() - 7 * 864e5;
-  const won = L.filter(l => A.d.meta[l.id]?.status === 'won').length;
-  const card = (n, l, tab) => `<button class="stat" data-tab="${tab}"><b>${n}</b><span>${l}</span></button>`;
-  return `<div class="ph"><div><div class="label">Overview</div><h1>Good to see you <em>today</em></h1></div><a class="btn ghost sm" href="/" target="_blank" rel="noopener">Open website ↗</a></div>
-    <div class="stats4">${card(newLeads(), 'New enquiries', 'leads')}${card(L.filter(l => (l.createdAt || 0) > wk).length, 'This week', 'leads')}${card(L.filter(l => l.kind === 'quote').length, 'Saved quotes', 'leads')}${card(won, 'Won', 'leads')}${card(A.d.contacts.length, 'Contacts', 'contacts')}${card(A.d.projects.length || SAMPLE_PROJECTS.length + ' samples', 'Projects', 'projects')}${card((G || []).length, 'Gallery photos', 'gallery')}</div>
-    <div class="two-col"><section class="panel"><h3>Latest enquiries</h3>${L.slice(0, 6).map(l => `<button class="lrow" data-openlead="${esc(l.id)}"><div><b>${esc(l.name)}</b><span class="muted">${l.kind === 'quote' && l.quote ? lakh(l.quote.low) + ' – ' + lakh(l.quote.high) : esc(l.type || 'Enquiry')}</span></div><span class="st st-${esc(A.d.meta[l.id]?.status || 'new')}">${esc((STATUS.find(s => s[0] === (A.d.meta[l.id]?.status || 'new')) || [])[1])}</span></button>`).join('') || '<p class="muted">No enquiries yet. Quotes and contact forms from the website land here.</p>'}</section>
-    <section class="panel"><h3>Setup</h3>${setupList()}<h3 style="margin-top:22px">Quick edits</h3><div class="quick"><button data-tab="projects">Add a project</button><button data-tab="gallery">Upload gallery photos</button><button data-goto="home">Edit home page</button><button data-tab="site">Phone, email & address</button><button data-tab="pricing">Quote prices</button></div></section></div>`;
+  const L = [...A.d.leads].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)), D = Q.list(), by = k => D.filter(d => Q.state(d) === k);
+  const sum = X => X.reduce((s, d) => s + Q.totals(d).total, 0), open = [...by('sent'), ...by('viewed')], won = by('accepted'), today = VQ.today();
+  const card = (n, l, note, tab) => `<button class="stat" data-tab="${tab}"><span>${l}</span><b>${n}</b><small>${note}</small></button>`;
+  const quote = (d, why) => `<button class="lrow" data-qopen="${esc(d.id)}"><div><b>${esc(d.customer.name)}</b><span class="muted">${why} · ${inr(Q.totals(d).total)}</span></div>${Q.chip(d)}</button>`;
+  const due = L.filter(l => { const m = A.d.meta[l.id]; return m?.follow && m.follow <= today && !['won', 'lost'].includes(m.status); });
+  const todo = [...by('changes').map(d => quote(d, 'Asked for changes')), ...by('review').map(d => quote(d, 'Check and confirm')), ...due.map(l => `<button class="lrow" data-openlead="${esc(l.id)}"><div><b>${esc(l.name)}</b><span class="muted">Follow up${A.d.meta[l.id].follow < today ? ', overdue' : ' today'}</span></div><span class="st">Call</span></button>`)];
+  const ready = A.me.passwordSet && A.me.storage && A.me.uploads;
+  return `<div class="ph"><div><h1>Overview</h1><p class="sub">What needs you today, and how quotations are doing.</p></div><button class="btn sm" id="qnew">+ New quotation</button></div>
+    <div class="stats4">${card(newLeads(), 'New enquiries', 'not contacted yet', 'leads')}${card(by('review').length + by('changes').length, 'To review', 'quotations', 'quotes')}${card(lakh(sum(open)), 'Awaiting reply', open.length + ' quotation' + (open.length === 1 ? '' : 's'), 'quotes')}${card(lakh(sum(won)), 'Accepted', won.length + ' quotation' + (won.length === 1 ? '' : 's'), 'quotes')}</div>
+    ${ready ? '' : `<section class="panel"><h3>Finish setting up</h3>${setupList()}</section>`}
+    <div class="two-col even"><section class="panel"><h3>To do</h3>${todo.slice(0, 8).join('') || '<p class="muted">Nothing waiting. New website quotes and customer replies show up here.</p>'}</section>
+    <section class="panel"><h3>Latest enquiries</h3>${L.slice(0, 6).map(l => `<button class="lrow" data-openlead="${esc(l.id)}"><div><b>${esc(l.name)}</b><span class="muted">${l.quote ? lakh(l.quote.low) + ' – ' + lakh(l.quote.high) : esc(l.type || 'Enquiry')} · ${esc(fmtDate(l.createdAt))}</span></div><span class="st st-${esc(stOf(l))}">${esc((STATUS.find(s => s[0] === stOf(l)) || [])[1])}</span></button>`).join('') || '<p class="muted">No enquiries yet. Forms from the website land here.</p>'}</section></div>
+    <section class="panel"><h3>Shortcuts</h3><div class="quick"><button data-tab="pricing">Change rates</button><button data-tab="projects">Add a project</button><button data-tab="gallery">Upload photos</button><button data-goto="home">Edit home page</button><button data-tab="site">Phone, email and address</button></div></section>`;
 }
 
 /* ---------- leads ---------- */
@@ -199,21 +250,21 @@ function leads() {
     if (STATUS.some(s => s[0] === A.leadF) && st !== A.leadF) return false;
     return !q || [l.name, l.phone, l.email, l.city, l.id, l.type, l.message].join(' ').toLowerCase().includes(q);
   });
-  return `<div class="ph"><div><div class="label">Enquiries & quotes</div><h1>${A.d.leads.length} <em>leads</em></h1></div><div class="row"><button class="btn ghost sm" id="csv">Export CSV</button><button class="btn sm" id="addlead">+ Add lead</button></div></div>
-    <div class="toolbar"><input type="search" id="lq" placeholder="Search name, phone, city…" value="${esc(A.leadQ)}"><div class="seg">${[['all', 'All'], ['quote', 'Quotes'], ['enquiry', 'Enquiries'], ...STATUS].map(([k, l]) => `<button data-lf="${k}" aria-pressed="${A.leadF === k}">${l}</button>`).join('')}</div></div>
+  return `<div class="ph"><div><h1>Enquiries</h1><p class="sub">${A.d.leads.length} in total, newest first.</p></div><div class="row"><button class="btn ghost sm" id="csv">Export CSV</button><button class="btn sm" id="addlead">+ Add lead</button></div></div>
+    <div class="toolbar"><input type="search" id="lq" placeholder="Search name, phone, city…" value="${esc(A.leadQ)}"><div class="seg">${[['all', 'All'], ['quote', 'From calculator'], ['enquiry', 'From contact form'], ...STATUS].map(([k, l]) => `<button data-lf="${k}" aria-pressed="${A.leadF === k}">${l}</button>`).join('')}</div></div>
     <div id="addleadbox"></div>
     <div class="leads">${L.map(leadCard).join('') || '<div class="empty">No leads match.</div>'}</div>`;
 }
 function leadCard(l) {
   const m = A.d.meta[l.id] || {}, st = m.status || 'new', open = A.open[l.id], tel = digits(l.phone), wa = tel ? 'https://wa.me/' + (tel.length === 10 ? '91' + tel : tel) : '';
-  return `<article class="lead ${open ? 'open' : ''}" id="lead-${esc(l.id)}"><button class="lhead" data-toggle="${esc(l.id)}" aria-expanded="${!!open}"><div><b>${esc(l.name)}</b><span class="muted">${esc(l.kind === 'quote' ? 'Quote' : 'Enquiry')} · ${esc(fmtDate(l.createdAt))}${l.city ? ' · ' + esc(l.city) : ''}</span></div>
+  return `<article class="lead ${open ? 'open' : ''}" id="lead-${esc(l.id)}"><button class="lhead" data-toggle="${esc(l.id)}" aria-expanded="${!!open}"><div><b>${esc(l.name)}</b><span class="muted">${esc(l.kind === 'quote' ? 'Calculator' : 'Enquiry')} · ${esc(fmtDate(l.createdAt))}${l.city ? ' · ' + esc(l.city) : ''}</span></div>
     <div class="lr">${l.quote ? `<b>${lakh(l.quote.low)} – ${lakh(l.quote.high)}</b>` : l.budget ? `<span class="muted">${esc(l.budget)}</span>` : ''}<span class="st st-${esc(st)}">${esc((STATUS.find(s => s[0] === st) || [, st])[1])}</span></div></button>
     ${open ? `<div class="lbody"><div class="ldet"><div><span>Reference</span><b>${esc(l.id)}</b></div><div><span>Phone</span><b>${tel ? `<a href="tel:+${tel.length === 10 ? '91' + tel : tel}">${esc(l.phone)}</a>` : esc(l.phone)}</b></div>${l.email ? `<div><span>Email</span><b><a href="mailto:${esc(l.email)}">${esc(l.email)}</a></b></div>` : ''}${l.type ? `<div><span>Project</span><b>${esc(l.type)}</b></div>` : ''}${l.budget ? `<div><span>Budget</span><b>${esc(l.budget)}</b></div>` : ''}${l.source ? `<div><span>Source</span><b>${esc(l.source)}</b></div>` : ''}</div>
       ${l.message ? `<p class="msg">${esc(l.message)}</p>` : ''}
       ${l.quote ? `<div class="qbox"><div class="qtop"><span>${esc(l.quote.scope)}${l.quote.scope?.includes('Design only') ? '' : ', ' + esc(l.quote.finish)} · ${Number(l.quote.area || 0).toLocaleString('en-IN')} sq ft · about ${l.quote.weeks} weeks</span><b>${inr(l.quote.total)}</b></div>${(l.quote.lines || []).map(x => `<div class="ql"><span>${esc(x.name)}</span><span>${inr(x.amt)}</span></div>`).join('')}${l.quote.gst ? `<p class="muted" style="margin:8px 0 0">Before ${l.quote.gst}% GST. Range ${inr(l.quote.low)} to ${inr(l.quote.high)}.</p>` : ''}</div>` : ''}
       <div class="grid"><div class="field half"><label>Status</label><select data-meta="${esc(l.id)}" data-k="status">${STATUS.map(([k, t]) => `<option value="${k}" ${k === st ? 'selected' : ''}>${t}</option>`).join('')}</select></div><div class="field half"><label>Follow-up date</label><input type="date" data-meta="${esc(l.id)}" data-k="follow" value="${esc(m.follow || '')}"></div>
       <div class="field"><label>Notes</label><textarea data-meta="${esc(l.id)}" data-k="note" rows="3">${esc(m.note || '')}</textarea></div></div>
-      <div class="row"><button class="btn sm" data-savemeta="${esc(l.id)}">Save</button>${wa ? `<a class="btn sm ghost" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button class="btn sm ghost" data-tocontact="${esc(l.id)}">Add to contacts</button><button class="btn sm ghost danger" data-dellead="${esc(l.id)}">Delete</button></div></div>` : ''}</article>`;
+      <div class="row"><button class="btn sm" data-savemeta="${esc(l.id)}">Save</button><button class="btn sm ghost" data-leadquote="${esc(l.id)}">${Q.list().some(d => d.id === l.quotation) ? 'Open quotation' : 'Create quotation'}</button>${wa ? `<a class="btn sm ghost" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button class="btn sm ghost" data-tocontact="${esc(l.id)}">Add to contacts</button><button class="btn sm ghost danger" data-dellead="${esc(l.id)}">Delete</button></div></div>` : ''}</article>`;
 }
 function csv() {
   const rows = [['Reference', 'Date', 'Type', 'Name', 'Phone', 'Email', 'City', 'Project', 'Budget', 'Estimate low', 'Estimate high', 'Status', 'Follow-up', 'Notes', 'Message']];
@@ -226,9 +277,9 @@ function csv() {
 const CTYPES = ['Client', 'Prospect', 'Vendor', 'Contractor', 'Architect', 'Other'];
 function contacts() {
   const L = [...A.d.contacts].sort((a, b) => String(a.name).localeCompare(b.name));
-  return `<div class="ph"><div><div class="label">Contacts</div><h1>${L.length} <em>people</em></h1></div><button class="btn sm" data-editcontact="">+ Add contact</button></div>
+  return `<div class="ph"><div><h1>Contacts</h1><p class="sub">${L.length} ${L.length === 1 ? 'person' : 'people'}: clients, vendors and contractors.</p></div><button class="btn sm" data-editcontact="">+ Add contact</button></div>
     <div id="cedit"></div>
-    <div class="ctable">${L.map(c => { const tel = digits(c.phone); return `<div class="crow"><div><b>${esc(c.name)}</b><span class="muted">${esc([c.type, c.company, c.city].filter(Boolean).join(' · '))}</span></div><div class="muted">${tel ? `<a href="tel:+${tel.length === 10 ? '91' + tel : tel}">${esc(c.phone)}</a>` : ''}${c.email ? `<br><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}</div><div class="row"><button class="btn sm ghost" data-editcontact="${esc(c.id)}">Edit</button><button class="btn sm ghost danger" data-delcontact="${esc(c.id)}">Delete</button></div></div>`; }).join('') || '<div class="empty">No contacts yet. Add clients, vendors and contractors, or add a lead from Enquiries.</div>'}</div>`;
+    <div class="ctable">${L.map(c => { const tel = digits(c.phone); return `<div class="crow"><div><b>${esc(c.name)}</b><span class="muted">${esc([c.type, c.company, c.city].filter(Boolean).join(' · '))}</span></div><div class="muted">${tel ? `<a href="tel:+${tel.length === 10 ? '91' + tel : tel}">${esc(c.phone)}</a>` : ''}${c.email ? `<br><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}</div><div class="row"><button class="btn sm ghost" data-newquote="${esc(c.id)}">Quote</button><button class="btn sm ghost" data-editcontact="${esc(c.id)}">Edit</button><button class="btn sm ghost danger" data-delcontact="${esc(c.id)}">Delete</button></div></div>`; }).join('') || '<div class="empty">No contacts yet. Add clients, vendors and contractors, or add a lead from Enquiries.</div>'}</div>`;
 }
 function contactForm(c) {
   return `<form class="panel" id="cform"><h3>${c.id ? 'Edit contact' : 'New contact'}</h3><div class="grid">
@@ -243,7 +294,7 @@ const sampleMode = () => !A.d.projects.length && !A.d.flags.projects;
 const plist = () => [...A.d.projects].sort(byOrder);
 function projects() {
   const L = sampleMode() ? SAMPLE_PROJECTS : plist();
-  return `<div class="ph"><div><div class="label">Projects</div><h1>${L.length} <em>projects</em></h1></div><div class="row"><a class="btn ghost sm" href="/projects" target="_blank" rel="noopener">View page ↗</a><button class="btn sm" id="newproj">+ Add project</button></div></div>
+  return `<div class="ph"><div><h1>Projects</h1><p class="sub">${L.length} on the website list.</p></div><div class="row"><a class="btn ghost sm" href="/projects" target="_blank" rel="noopener">View page ↗</a><button class="btn sm" id="newproj">+ Add project</button></div></div>
     ${sampleMode() ? `<div class="notice"><div><b>Your site is showing ${SAMPLE_PROJECTS.length} sample projects.</b><p>Import them to edit, reorder or delete them one by one, or start fresh. Adding your first project also replaces the samples.</p></div><div class="row"><button class="btn sm" id="impproj">Import samples to edit</button><button class="btn sm ghost" id="clearproj">Remove samples</button></div></div>` : ''}
     <div class="plist">${L.map((p, i) => `<article class="pitem ${p.published === false ? 'off' : ''}"><div class="pth">${safeUrl(p.cover || p.gallery?.[0]?.url) ? `<img src="${esc((p.cover || p.gallery[0].url).replace('w=1600', 'w=500'))}" alt="" loading="lazy">` : ''}${p.featured ? '<span class="fstar" title="Featured on home">★</span>' : ''}</div>
       <div class="pin"><b>${esc(p.title || 'Untitled')}</b><span class="muted">${esc([p.category, p.location, (p.gallery || []).length + ' photos'].filter(Boolean).join(' · '))}</span>${p.published === false ? '<span class="st st-lost">Hidden</span>' : ''}</div>
@@ -287,7 +338,7 @@ function gallery() {
   const cats = ['All', ...new Set(G.map(g => g.category).filter(Boolean))];
   if (!cats.includes(gfilter)) gfilter = 'All';
   const L = G.map((g, i) => [g, i]).filter(([g]) => gfilter === 'All' || g.category === gfilter);
-  return `<div class="ph"><div><div class="label">Gallery</div><h1>${G.length} <em>photos</em></h1></div><div class="row"><a class="btn ghost sm" href="/gallery" target="_blank" rel="noopener">View page ↗</a><label class="btn sm">Upload photos<input type="file" accept="image/*" multiple hidden id="gup"></label><button class="btn sm ghost" id="gurl">Add by link</button></div></div>
+  return `<div class="ph"><div><h1>Gallery</h1><p class="sub">${G.length} photos.</p></div><div class="row"><a class="btn ghost sm" href="/gallery" target="_blank" rel="noopener">View page ↗</a><label class="btn sm">Upload photos<input type="file" accept="image/*" multiple hidden id="gup"></label><button class="btn sm ghost" id="gurl">Add by link</button></div></div>
     ${gSample() ? `<div class="notice"><div><b>Your gallery is showing ${SAMPLE_GALLERY.length} sample photos.</b><p>Edit them below and save to make them yours, or remove them all and upload your own.</p></div><button class="btn sm ghost" id="gclear">Remove all samples</button></div>` : ''}
     <div class="toolbar"><div class="seg">${cats.map(c => `<button data-gf="${esc(c)}" aria-pressed="${c === gfilter}">${esc(c)}</button>`).join('')}</div><span class="muted">New uploads go to: <select id="gcat">${[...new Set(['Living', 'Bedroom', 'Kitchen', 'Dining', 'Office', 'Details', ...G.map(g => g.category).filter(Boolean)])].map(c => `<option ${c === (A.gcat || 'Living') ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></span></div>
     <datalist id="gcats">${[...new Set(['Living', 'Bedroom', 'Kitchen', 'Dining', 'Office', 'Details', ...G.map(g => g.category).filter(Boolean)])].map(c => `<option value="${esc(c)}">`).join('')}</datalist>
@@ -306,16 +357,17 @@ async function saveGallery() {
 /* ---------- content ---------- */
 function pages() {
   const s = PAGE_SCHEMA[A.sub] ? A.sub : 'home', sc = PAGE_SCHEMA[s];
-  return `<div class="ph"><div><div class="label">Page content</div><h1>${esc(sc.label)} <em>page</em></h1></div><a class="btn ghost sm" href="${sc.url}" target="_blank" rel="noopener">View page ↗</a></div>
+  return `<div class="ph"><div><h1>Page content</h1><p class="sub">Text and photos on each page of the website.</p></div><a class="btn ghost sm" href="${sc.url}" target="_blank" rel="noopener">View page ↗</a></div>
     <div class="seg tabs2">${Object.entries(PAGE_SCHEMA).map(([k, v]) => `<button data-sub="${k}" aria-pressed="${k === s}">${esc(v.label)}</button>`).join('')}</div>
     ${groupsHTML(sc.groups, ['pages', s], C, 'content')}
-    ${s === 'projects' ? '<p class="hint">Projects themselves are managed in the Projects tab.</p>' : s === 'gallery' ? '<p class="hint">Photos are managed in the Gallery tab.</p>' : s === 'quote' ? '<p class="hint">Prices and options are managed in Quote pricing.</p>' : ''}`;
+    ${s === 'projects' ? '<p class="hint">Projects themselves are managed in the Projects tab.</p>' : s === 'gallery' ? '<p class="hint">Photos are managed in the Gallery tab.</p>' : s === 'quote' ? '<p class="hint">Prices and options are managed in Rates.</p>' : ''}`;
 }
-function site() { return `<div class="ph"><div><div class="label">Site settings</div><h1>Brand & <em>details</em></h1></div></div><p class="hint" style="margin-top:-10px">These show across every page: header, footer, contact page, WhatsApp button and the shared sections.</p>${groupsHTML(SITE_SCHEMA, [], C, 'content')}`; }
+function site() { return `<div class="ph"><div><h1>Site settings</h1><p class="sub">Brand, contact details and shared sections, used on every page.</p></div></div>${groupsHTML(SITE_SCHEMA, [], C, 'content')}`; }
 function pricing() {
-  return `<div class="ph"><div><div class="label">Quote pricing</div><h1>Instant quote <em>rates</em></h1></div><a class="btn ghost sm" href="/quote" target="_blank" rel="noopener">Try the calculator ↗</a></div>
+  return `<div class="ph"><div><h1>Rates</h1><p class="sub">Used by the website calculator and for every new quotation.</p></div><a class="btn ghost sm" href="/quote" target="_blank" rel="noopener">Try the calculator ↗</a></div>
     <p class="hint" style="margin-top:-10px">Room and commercial prices are for the Essential finish; each finish multiplies them. Codes link layouts and services to rooms, so change them with care.</p>${groupsHTML(PRICING_SCHEMA, [], PR, 'pricing')}`;
 }
+function qsetup() { return `<div class="ph"><div><h1>Wording & rules</h1><p class="sub">Starting points for new quotations. You can still change each one.</p></div></div>${groupsHTML(QSETUP_SCHEMA, ['quoteDoc'], C, 'content')}`; }
 function normPricing(p) {
   const n = clone(p);
   for (const k of ['finishes', 'scopes', 'rooms', 'homes', 'commercial', 'addons']) n[k] = (n[k] || []).map(x => ({...x, id: slug(x.id || x.name) || newId('x')}));
@@ -332,15 +384,16 @@ function bind() {
   app.addEventListener('click', async e => {
     const b = e.target.closest('button,[data-tab]'); if (!b) return;
     const d = b.dataset;
-    if (d.tab) { if (!warnUnsaved()) return; resetDirty(); A.tab = d.tab; A.edit = null; render(); scrollTo(0, 0); return; }
-    if (d.goto) { if (!warnUnsaved()) return; resetDirty(); A.tab = 'pages'; A.sub = d.goto; render(); return; }
+    if (A.me?.admin && await Q.click(b)) return;
+    if (d.tab) { if (!await warnUnsaved()) return; resetDirty(); A.tab = d.tab; A.edit = null; render(); scrollTo(0, 0); return; }
+    if (d.goto) { if (!await warnUnsaved()) return; resetDirty(); A.tab = 'pages'; A.sub = d.goto; render(); return; }
     if (d.sub) { A.sub = d.sub; render(); return; }
-    if (b.id === 'logout') { if (!warnUnsaved()) return; await api('logout', {}).catch(() => {}); A.me.admin = false; resetDirty(); render(); return; }
+    if (b.id === 'logout') { if (!await warnUnsaved()) return; await api('logout', {}).catch(() => {}); A.me.admin = false; resetDirty(); render(); return; }
     // generic array editing
     if (d.add || d.del !== undefined || d.mv) {
       const root = d.add || d.root, obj = ROOTS[root](), path = JSON.parse(d.path), arr = get(obj, path) || [];
-      if (d.add) { const f = findField(path); arr.push(f ? blank(f.fields) : {}); }
-      else if (d.del !== undefined) { if (!confirm('Remove this item?')) return; arr.splice(Number(d.del), 1); }
+      if (d.add) { const f = findField(path); arr.push(f ? blank(f.fields) : {}); A.opened.add(root + JSON.stringify([...path, arr.length - 1])); }
+      else if (d.del !== undefined) { if (!await ask('Remove this item?')) return; arr.splice(Number(d.del), 1); }
       else { const i = Number(d.i), j = i + Number(d.mv); [arr[i], arr[j]] = [arr[j], arr[i]]; }
       set(obj, path, arr); markDirty(root); keepScroll(render); return;
     }
@@ -350,35 +403,36 @@ function bind() {
       if (A.busy) return; A.busy = true; b.disabled = true;
       try {
         if (d.save === 'edit') await saveProject();
+        else if (d.save === 'quote') await Q.save();
         else if (d.save === 'gallery') await saveGallery();
         else if (d.save === 'content') { await call('saveDoc', {kind: 'content', data: C}); A.d.content = clone(C); dirty.content = false; toast('Saved. The website shows it now.'); render(); }
         else if (d.save === 'pricing') { PR = normPricing(PR); await call('saveDoc', {kind: 'pricing', data: PR}); A.d.pricing = clone(PR); dirty.pricing = false; toast('Prices saved. New quotes use them now.'); render(); }
       } catch {} finally { A.busy = false; if (b.isConnected) b.disabled = false; }
       return;
     }
-    if (d.discard) { if (!confirm('Discard your unsaved changes?')) return; if (d.discard === 'edit') { A.edit = null; A.editDirty = false; } else resetDirty(); render(); return; }
+    if (d.discard) { if (!await ask('Discard your unsaved changes?')) return; if (d.discard === 'edit') { A.edit = null; A.editDirty = false; } else if (d.discard === 'quote') { A.q = null; A.qDirty = false; } else resetDirty(); render(); return; }
     // leads
     if (d.lf) { A.leadF = d.lf; render(); return; }
     if (d.toggle) { A.open[d.toggle] = !A.open[d.toggle]; keepScroll(render); return; }
     if (d.openlead) { A.tab = 'leads'; A.open[d.openlead] = true; render(); $('lead-' + d.openlead)?.scrollIntoView({block: 'center'}); return; }
     if (d.savemeta) { const id = d.savemeta, m = {...(A.d.meta[id] || {})}; app.querySelectorAll(`[data-meta="${CSS.escape(id)}"]`).forEach(i => m[i.dataset.k] = i.value); m.updatedAt = Date.now(); await call('saveMeta', {id, data: m}); A.d.meta[id] = m; toast('Lead updated.'); keepScroll(render); return; }
-    if (d.dellead) { if (!confirm('Delete this lead permanently? This cannot be undone.')) return; await call('deleteLead', {id: d.dellead}); A.d.leads = A.d.leads.filter(l => l.id !== d.dellead); delete A.d.meta[d.dellead]; toast('Lead deleted.'); render(); return; }
+    if (d.dellead) { if (!await ask('Delete this lead permanently? This cannot be undone.')) return; await call('deleteLead', {id: d.dellead}); A.d.leads = A.d.leads.filter(l => l.id !== d.dellead); delete A.d.meta[d.dellead]; toast('Lead deleted.'); render(); return; }
     if (d.tocontact) { const l = A.d.leads.find(x => x.id === d.tocontact); A.tab = 'contacts'; render(); $('cedit').innerHTML = contactForm({name: l.name, phone: l.phone, email: l.email, city: l.city, type: 'Prospect', notes: [l.type, l.message].filter(Boolean).join('\n'), lead: l.id}); return; }
     if (b.id === 'csv') return csv();
     if (b.id === 'addlead') { $('addleadbox').innerHTML = `<form class="panel" id="lform2"><h3>Add a lead</h3><div class="grid">${[['name', 'Name'], ['phone', 'Phone'], ['email', 'Email'], ['city', 'City / area'], ['type', 'Project'], ['budget', 'Budget']].map(([k, l]) => `<div class="field half"><label>${l}</label><input name="${k}" ${k === 'name' || k === 'phone' ? 'required' : ''}></div>`).join('')}<div class="field half"><label>Source</label><select name="source"><option>Phone call</option><option>Walk-in</option><option>Instagram</option><option>Referral</option><option>Other</option></select></div><div class="field"><label>Message</label><textarea name="message" rows="2"></textarea></div></div><div class="row"><button class="btn sm">Add lead</button><button type="button" class="btn sm ghost" onclick="this.closest('form').remove()">Cancel</button></div></form>`; return; }
     // contacts
     if (d.editcontact !== undefined) { $('cedit').innerHTML = contactForm(A.d.contacts.find(c => c.id === d.editcontact) || {}); $('cedit').scrollIntoView({block: 'start'}); return; }
     if (b.id === 'ccancel') { $('cedit').innerHTML = ''; return; }
-    if (d.delcontact) { if (!confirm('Delete this contact?')) return; await call('deleteContact', {id: d.delcontact}); A.d.contacts = A.d.contacts.filter(c => c.id !== d.delcontact); render(); return; }
+    if (d.delcontact) { if (!await ask('Delete this contact?')) return; await call('deleteContact', {id: d.delcontact}); A.d.contacts = A.d.contacts.filter(c => c.id !== d.delcontact); render(); return; }
     // projects
     if (b.id === 'newproj') return openProject(null);
     if (d.editproj) return openProject(d.editproj);
-    if (b.id === 'pback') { if (A.editDirty && !confirm('Leave without saving this project?')) return; A.edit = null; A.editDirty = false; render(); return; }
+    if (b.id === 'pback') { if (A.editDirty && !await ask('Leave without saving this project?')) return; A.edit = null; A.editDirty = false; render(); return; }
     if (b.id === 'impproj') { const items = SAMPLE_PROJECTS.map(p => clone(p)); await call('saveMany', {kind: 'projects', items}); A.d.projects = items; A.d.flags.projects = true; toast('Samples imported. Edit or delete them as you like.'); render(); return; }
-    if (b.id === 'clearproj') { if (!confirm('Remove all sample projects from the website? The projects page will be empty until you add one.')) return; await call('saveMany', {kind: 'projects', items: []}); A.d.flags.projects = true; toast('Samples removed.'); render(); return; }
+    if (b.id === 'clearproj') { if (!await ask('Remove all sample projects from the website? The projects page will be empty until you add one.')) return; await call('saveMany', {kind: 'projects', items: []}); A.d.flags.projects = true; toast('Samples removed.'); render(); return; }
     if (d.pmv) { const L = plist(), i = Number(d.i), j = i + Number(d.pmv); [L[i], L[j]] = [L[j], L[i]]; L.forEach((p, k) => p.order = k + 1); await call('saveMany', {kind: 'projects', items: L}); A.d.projects = L; render(); return; }
     if (d.feat || d.pub) { const p = A.d.projects.find(x => x.id === (d.feat || d.pub)); if (d.feat) p.featured = !p.featured; else p.published = p.published === false; await call('saveProject', {id: p.id, data: p}); toast(d.feat ? (p.featured ? 'Featured on the home page.' : 'Removed from the home page.') : (p.published === false ? 'Hidden from the website.' : 'Shown on the website.')); render(); return; }
-    if (d.delproj) { const p = A.d.projects.find(x => x.id === d.delproj); if (!confirm(`Delete “${p?.title || 'this project'}” and its gallery from the website? This cannot be undone.`)) return; await call('deleteProject', {id: d.delproj}); A.d.projects = A.d.projects.filter(x => x.id !== d.delproj); toast('Project deleted.'); render(); return; }
+    if (d.delproj) { const p = A.d.projects.find(x => x.id === d.delproj); if (!await ask(`Delete “${p?.title || 'this project'}” and its gallery from the website? This cannot be undone.`)) return; await call('deleteProject', {id: d.delproj}); A.d.projects = A.d.projects.filter(x => x.id !== d.delproj); toast('Project deleted.'); render(); return; }
     // project gallery
     if (d.gmv || d.gdel !== undefined || d.gcover !== undefined) {
       const g = A.edit.gallery;
@@ -387,15 +441,16 @@ function bind() {
       else A.edit.cover = g[Number(d.gcover)].url;
       markDirty('edit'); keepScroll(render); return;
     }
-    if (b.id === 'pgurl' || b.id === 'gurl') { const s = prompt('Paste one or more photo links (https://…), one per line or separated by spaces:'); if (!s) return; const urls = s.split(/\s+/).filter(u => safeUrl(u)); if (!urls.length) return toast('Links must start with https://'); if (b.id === 'pgurl') { urls.forEach(url => A.edit.gallery.push({url, caption: ''})); if (!A.edit.cover) A.edit.cover = urls[0]; markDirty('edit'); } else { urls.forEach(url => G.unshift({id: newId('g'), url, caption: '', category: A.gcat || 'Living', published: true})); markDirty('gallery'); } render(); return; }
+    if (b.id === 'pgurl' || b.id === 'gurl') { const s = await askLinks(); if (!s) return; const urls = s.split(/\s+/).filter(u => safeUrl(u)); if (!urls.length) return toast('Links must start with https://'); if (b.id === 'pgurl') { urls.forEach(url => A.edit.gallery.push({url, caption: ''})); if (!A.edit.cover) A.edit.cover = urls[0]; markDirty('edit'); } else { urls.forEach(url => G.unshift({id: newId('g'), url, caption: '', category: A.gcat || 'Living', published: true})); markDirty('gallery'); } render(); return; }
     if (b.id === 'pglib') { pick(false, url => { A.edit.gallery.push({url, caption: ''}); if (!A.edit.cover) A.edit.cover = url; markDirty('edit'); keepScroll(render); }); return; }
     // site gallery
     if (d.gf) { gfilter = d.gf; render(); return; }
     if (d.gm) { const i = Number(d.i), j = i + Number(d.gm); [G[i], G[j]] = [G[j], G[i]]; markDirty('gallery'); keepScroll(render); return; }
     if (d.gp !== undefined) { const g = G[Number(d.gp)]; g.published = g.published === false; markDirty('gallery'); keepScroll(render); return; }
-    if (d.gx !== undefined) { if (!confirm('Remove this photo from the gallery?')) return; const [r] = G.splice(Number(d.gx), 1); if (r) GDel.add(r.id); markDirty('gallery'); keepScroll(render); return; }
-    if (b.id === 'gclear') { if (!confirm('Remove all sample photos? Save to apply.')) return; G = []; markDirty('gallery'); render(); return; }
+    if (d.gx !== undefined) { if (!await ask('Remove this photo from the gallery?')) return; const [r] = G.splice(Number(d.gx), 1); if (r) GDel.add(r.id); markDirty('gallery'); keepScroll(render); return; }
+    if (b.id === 'gclear') { if (!await ask('Remove all sample photos? Save to apply.')) return; G = []; markDirty('gallery'); render(); return; }
   });
+  app.addEventListener('toggle', e => { const k = e.target.dataset?.key; if (k) A.opened[e.target.open ? 'add' : 'delete'](k); }, true);
   app.addEventListener('input', e => {
     const t = e.target, d = t.dataset;
     if (d.root && d.path && t.type !== 'file') {
@@ -406,6 +461,7 @@ function bind() {
       set(ROOTS[d.root](), path, v); markDirty(d.root);
       if (t.type === 'url') { const th = t.closest('.imgf')?.querySelector('.thumb'); if (th) th.innerHTML = safeUrl(v) ? `<img src="${esc(v)}" alt="">` : '<span>No photo</span>'; }
     }
+    if (A.me?.admin) Q.input(t);
     if (d.flag && A.edit) { A.edit[d.flag] = t.checked; markDirty('edit'); }
     if (d.g !== undefined) { G[Number(d.g)][d.k] = t.value; markDirty('gallery'); }
     if (t.id === 'lq') { A.leadQ = t.value; const pos = t.selectionStart; render(); const n = $('lq'); n.focus(); n.setSelectionRange(pos, pos); }
@@ -426,29 +482,32 @@ function bind() {
     if (f.id === 'cform') { const id = fd.id || newId('c'); const {id: _, ...data} = fd; data.updatedAt = Date.now(); await call('saveContact', {id, data}); const i = A.d.contacts.findIndex(c => c.id === id); if (i >= 0) A.d.contacts[i] = {id, ...data}; else A.d.contacts.push({id, ...data}); toast('Contact saved.'); render(); }
     if (f.id === 'lform2') { const r = await call('addLead', {item: {...fd, kind: 'enquiry'}}); A.d.leads.push({...fd, id: r.id, kind: 'enquiry', createdAt: Date.now()}); toast('Lead added.'); render(); }
   });
-  addEventListener('beforeunload', e => { if (dirty.content || dirty.pricing || dirty.gallery || A.editDirty) { e.preventDefault(); e.returnValue = ''; } });
+  addEventListener('beforeunload', e => { if (unsaved()) { e.preventDefault(); e.returnValue = ''; } });
 }
 function findField(path) {
   const keys = path.filter(k => typeof k === 'string'), last = keys[keys.length - 1];
-  const all = [...Object.values(PAGE_SCHEMA).flatMap(s => s.groups), ...SITE_SCHEMA, ...PRICING_SCHEMA].flatMap(g => g[1]);
-  return all.find(f => f.type === 'array' && f.key === last);
+  const all = [...Object.values(PAGE_SCHEMA).flatMap(s => s.groups), ...SITE_SCHEMA, ...PRICING_SCHEMA, ...QSETUP_SCHEMA].flatMap(g => g[1]);
+  return [...all, WORK].find(f => f.type === 'array' && f.key === last);
 }
 const blank = fields => Object.fromEntries(fields.map(f => [f.key, f.type === 'number' ? 0 : f.type === 'roommap' ? {} : f.type === 'select' ? ((typeof f.options === 'function' ? f.options() : f.options)[0]?.[0] || '') : '']));
 function keepScroll(fn) { const y = scrollY; fn(); scrollTo(0, y); }
-function resetDirty() { C = mergeDeep(DEF_CONTENT, A.d.content); PR = mergeDeep(DEF_PRICING, A.d.pricing); G = clone(gSample() ? SAMPLE_GALLERY : [...A.d.gallery].sort(byOrder)); GDel.clear(); dirty = {content: false, pricing: false, gallery: false}; A.edit = null; A.editDirty = false; }
+function resetDirty() { C = mergeContent(A.d.content); PR = mergeDeep(DEF_PRICING, A.d.pricing); fillWork(PR); G = clone(gSample() ? SAMPLE_GALLERY : [...A.d.gallery].sort(byOrder)); GDel.clear(); dirty = {content: false, pricing: false, gallery: false}; A.edit = null; A.editDirty = false; A.q = null; A.qDirty = false; }
+// Rates saved before quotations existed have no breakdown yet; start them from the defaults.
+function fillWork(p) { for (const k of ['rooms', 'commercial']) for (const x of p[k]) x.work ??= clone(DEF_PRICING[k].find(d => d.id === x.id)?.work || []); }
 
 async function boot() {
   try { A.me = await api('admin', {action: 'me'}); } catch { A.me = {admin: false, passwordSet: false}; }
   C = C || clone(DEF_CONTENT);
   if (A.me.admin) {
-    if (!A.me.storage) { document.body.classList.remove('lg'); $('app').innerHTML = `<div class="login"><div class="lcard"><h1>Connect <em>storage</em></h1><p>You're signed in. Connect Upstash Redis to this project in Vercel (Storage tab), then redeploy, so projects, photos and enquiries can be saved.</p>${setupList()}<button class="btn ghost sm" id="logout">Sign out</button></div></div>`; $('logout').onclick = async () => { await api('logout', {}); location.reload(); }; return; }
+    if (!A.me.storage) { document.body.classList.remove('lg'); $('app').innerHTML = `<div class="login"><div class="lcard"><h1>Connect <em>storage</em></h1><p>You're signed in. In Hostinger, open Databases, create a Hostinger MySQL database and add it to this app, so projects, photos and enquiries can be saved.</p>${setupList()}<button class="btn ghost sm" id="logout">Sign out</button></div></div>`; $('logout').onclick = async () => { await api('logout', {}); location.reload(); }; return; }
     try { A.d = await call('all'); } catch { return; }
-    A.d.flags = A.d.flags || {};
+    A.d.flags = A.d.flags || {}; A.d.quotes ||= [];
     document.body.classList.remove('lg');
     resetDirty();
   }
   render();
 }
+const Q = VAdminQuotes({A, call, render, keepScroll, markDirty, ask, dialog, fieldHTML, prices: () => PR, content: () => C});
 bind();
 boot();
 }
