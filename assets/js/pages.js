@@ -74,7 +74,7 @@ function home() {
   </div></section>
   ${renovation('alt')}
   <section class="band"><div class="wrap"><div class="head rv"><div><div class="label">Projects</div>${title(h.projectsTitle1, h.projectsTitle2)}</div><a class="btn ghost" href="/projects">View all projects</a></div>
-    <div class="pgrid">${projs.map(projCard).join('')}</div>${S.projects.some(p => p.sample) ? '<p class="fine" style="margin-top:20px">Design ideas and sample work, shown until our finished projects are added.</p>' : ''}</div></section>
+    <div class="pgrid swipe">${projs.map(projCard).join('')}</div>${S.projects.some(p => p.sample) ? '<p class="fine" style="margin-top:20px">Design ideas and sample work, shown until our finished projects are added.</p>' : ''}</div></section>
   <section class="band alt"><div class="wrap"><div class="head rv"><div><div class="label">How it works</div>${title('From first meeting', 'to keys in hand')}</div></div>${steps()}</div></section>
   ${ctaBand()}
   ${gal.length ? `<section class="band white"><div class="wrap"><div class="head rv"><div><div class="label">Gallery</div>${title(h.galleryTitle1, h.galleryTitle2)}</div><a class="btn ghost" href="/gallery">Open gallery</a></div>
@@ -279,7 +279,7 @@ function contact() {
   const c = C(), tel = digits(c.phone);
   const rows = [['Call', c.phone, tel ? 'tel:+' + tel : ''], ['Email', c.email, c.email ? 'mailto:' + c.email : ''], ['Studio', c.address, safeUrl(c.mapLink)], ['Hours', c.hours, '']].filter(r => r[1]);
   return `${phead('contact', CUT.home, 'Contact')}<section class="band" style="padding-top:10px"><div class="wrap cgrid">
-    <div class="rv"><div class="cinfo">${rows.map(([k, v, h]) => `<div><span class="ico"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.5" fill="var(--brass)"/></svg></span><div><span class="muted" style="font-size:13px">${k}</span><b>${h ? `<a href="${esc(h)}" ${h.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${esc(v)}</a>` : esc(v)}</b></div></div>`).join('')}</div>
+    <div class="rv"><div class="cinfo">${rows.map(([k, v, h]) => `<div><span class="ico">${V.IC[{Call: 'call', Email: 'mail', Studio: 'pin', Hours: 'clock'}[k]]}</span><div><span class="muted" style="font-size:13px">${k}</span><b>${h ? `<a href="${esc(h)}" ${h.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${esc(v)}</a>` : esc(v)}</b></div></div>`).join('')}</div>
       <div class="actions"><a class="btn" id="waBtn" href="#">Chat on WhatsApp</a><a class="btn ghost" href="/quote">Instant quote</a></div>
       <div class="arch rv" style="margin-top:34px;aspect-ratio:4/3;border-radius:28px">${img(V.IMG.entrance)}</div></div>
     <form class="cform rv" id="cform" novalidate><h3 style="margin-bottom:18px">Send an enquiry</h3>
@@ -288,7 +288,7 @@ function contact() {
       <div class="two"><div class="field"><label for="cType">Project type</label><select id="cType">${(P('services').items || []).map(s => `<option ${s.name === new URLSearchParams(location.search).get('type') ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}<option>Something else</option></select></div>
       <div class="field"><label for="cBudget">Budget</label><select id="cBudget"><option>Not sure yet</option><option>Under ₹5 L</option><option>₹5 L to ₹10 L</option><option>₹10 L to ₹20 L</option><option>₹20 L to ₹40 L</option><option>Above ₹40 L</option></select></div></div>
       <div class="field"><label for="cMsg">Message</label><textarea id="cMsg" placeholder="Size of the space, rooms, timeline, anything you'd like us to know"></textarea></div>
-      <button class="btn" type="submit">Send enquiry</button><div class="formnote" id="cNote" role="status"></div></form>
+      <button class="btn wide" type="submit">Send enquiry</button><div class="formnote" id="cNote" role="status"></div></form>
   </div></section>${faqBlock()}`;
 }
 function bindContact() {

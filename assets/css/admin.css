@@ -332,3 +332,17 @@ html[data-theme=dark] .qmore .dng{color:#F0A497}
 .linkbtn{border:0;background:none;color:inherit;cursor:pointer;display:block;margin-top:4px;padding:6px 0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 form.panel .hint{margin:12px 0 0}
 form.panel .formnote:empty{display:none}
+@media(max-width:900px){
+  #app{grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr)}
+  .toolbar input[type=search]{flex:none;width:100%;height:48px;min-width:0}
+  .toolbar,.mainp{min-width:0}
+  .seg{margin-bottom:14px}
+  .toolbar .seg{margin-bottom:0}
+  /* below 16px, iPhones zoom the page in when a field is tapped */
+  .mainp input:not([type=checkbox]):not([type=radio]),.mainp select,.mainp textarea,.sheet input,.sheet select,.sheet textarea{font-size:16px}
+  .qs .qnote,.qs .qtext{min-height:40px}
+  .gitem .mini button{width:36px;height:38px}
+  .textbtn{min-height:40px}
+  textarea{field-sizing:content;min-height:104px;max-height:60vh}
+}
+@media(max-width:400px){.side .logo{gap:8px}.side .logo img{width:auto!important;flex:none}.side .logo .mark img{height:30px}.side .logo .name img{height:16px}.sidefoot{gap:0}.sidefoot a,.sidefoot button:not(.theme){padding:8px 6px}}

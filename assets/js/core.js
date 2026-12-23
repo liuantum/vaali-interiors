@@ -259,15 +259,24 @@ const themed = (name, w, h, alt = '') => ['', '-dark'].map(t => `<img class="${t
 // The logo artwork spells out VAALI, so a different name set in the admin falls back to text.
 const ownArt = c => c.brand === DEF_CONTENT.brand;
 const logoHTML = c => safeUrl(c.logo) ? `<img src="${esc(c.logo)}" alt="${esc(bn())}">` : `<span class="mark">${themed('mark', 419, 240)}</span><span class="name">${ownArt(c) ? themed('name', 768, 160) : `<b>${esc(c.brand || 'VAALI')}</b>`}</span>`;
+function setMenu(open) {
+  const l = $('links'), b = $('burger');
+  if (!l || !b) return;
+  l.classList.toggle('open', open); document.body.classList.toggle('menu', open);
+  b.setAttribute('aria-expanded', open); b.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+}
+// A tap outside the open phone menu, or Escape, closes it.
+document.addEventListener('click', e => { if (document.body.classList.contains('menu') && (!e.target.closest('#nav') || e.target.closest('.links a'))) setMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menu')) { setMenu(false); $('burger').focus(); } });
 function renderChrome() {
   const c = S.content, page = document.body.dataset.page;
   const cur = {home: '/', about: '/about', services: '/services', construction: '/construction', projects: '/projects', project: '/projects', gallery: '/gallery', contact: '/contact'}[page];
   const logo = logoHTML(c);
   $('nav').innerHTML = `<div class="wrap"><a class="logo" href="/" aria-label="${esc(bn())} home">${logo}</a>
-    <nav class="links" id="links" aria-label="Main">${PAGES.map(([h, l]) => `<a href="${h}" ${h === cur ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
+    <nav class="links" id="links" aria-label="Main">${PAGES.map(([h, l]) => `<a href="${h}" ${h === cur ? 'aria-current="page"' : ''}>${l}</a>`).join('')}<div class="mcta"><a class="btn ghost" href="/contact">Book a visit</a><a class="btn" href="/quote">Instant quote</a></div></nav>
     <div class="cta">${themeBtn()}<a class="btn sm ghost hide-sm" href="/contact">Book a visit</a><a class="btn sm hide-xs" href="/quote">Instant quote</a>
-    <button class="round burger" id="burger" aria-label="Menu" aria-expanded="false"><svg width="18" height="12" viewBox="0 0 18 12"><path d="M0 1h18M0 6h18M0 11h18" stroke="currentColor" stroke-width="1.6"/></svg></button></div></div>`;
-  $('burger').onclick = () => { const l = $('links'), o = !l.classList.contains('open'); l.classList.toggle('open', o); $('burger').setAttribute('aria-expanded', o); };
+    <button class="round burger" id="burger" aria-label="Menu" aria-expanded="false"><svg class="bo" width="18" height="12" viewBox="0 0 18 12"><path d="M0 1h18M0 6h18M0 11h18" stroke="currentColor" stroke-width="1.6"/></svg><svg class="bx" width="16" height="16" viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div></div>`;
+  $('burger').onclick = () => setMenu(!$('links').classList.contains('open'));
   const tel = digits(c.phone);
   const soc = [['Instagram', c.instagram], ['Facebook', c.facebook], ['YouTube', c.youtube], ['Pinterest', c.pinterest]].filter(s => safeUrl(s[1]));
   $('footer').innerHTML = `<div class="wrap">
@@ -310,6 +319,8 @@ const IC = {
   call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 3.5h3.2l1.6 4.2-2.1 1.4a11 11 0 0 0 5.2 5.2l1.4-2.1 4.2 1.6V17a3 3 0 0 1-3 3A15.5 15.5 0 0 1 2 6.5a3 3 0 0 1 3-3z"/></svg>',
   quote: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M8.5 11.5h2M13.5 11.5h2M8.5 15.5h2M13.5 15.5h2"/></svg>',
   wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>',
   grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/></svg>'
 };
 function bottomNav(c, tel, wa, page) {
@@ -371,5 +382,5 @@ function closeLb() { $('lb')?.classList.remove('open'); }
 
 addEventListener('scroll', () => $('nav')?.classList.toggle('scrolled', scrollY > 12), {passive: true});
 
-window.V = {setTheme, getTheme, themeBtn, IMG, CUT, isCut, DEF_CONTENT, DEF_PRICING, SAMPLE_PROJECTS, SAMPLE_GALLERY, S, api, load, onData, saveLead, calcQuote, esc, safeUrl, inr, lakh, digits, tc, mergeDeep, mergeContent, logoHTML, fmtDate, newId, $, bn, waLink, renderChrome, reveal, tilt, parallax, toast, lightbox, slug, byOrder};
+window.V = {IC, setTheme, getTheme, themeBtn, IMG, CUT, isCut, DEF_CONTENT, DEF_PRICING, SAMPLE_PROJECTS, SAMPLE_GALLERY, S, api, load, onData, saveLead, calcQuote, esc, safeUrl, inr, lakh, digits, tc, mergeDeep, mergeContent, logoHTML, fmtDate, newId, $, bn, waLink, renderChrome, reveal, tilt, parallax, toast, lightbox, slug, byOrder};
 }
