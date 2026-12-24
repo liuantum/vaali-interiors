@@ -20,7 +20,7 @@ const DEF_CONTENT = {
   address: 'No 21, 3rd cross, 5th main, SR Nagar, Bengaluru 560027', hours: 'Mon to Sat, 10 am to 7 pm', mapLink: '',
   instagram: '', facebook: '', youtube: '', pinterest: '',
   footerTitle1: 'Let’s shape a space', footerTitle2: 'you’ll love coming home to.',
-  seoDescription: 'Vaali Design and Build: interiors, construction, renovation and turnkey projects for homes and workspaces, with an instant online quote.',
+  seoDescription: 'Interior designers and builders in Bengaluru (Bangalore). Home interiors, house construction, renovation and turnkey projects, with an instant online quote.', googleVerify: '',
   quoteDoc: DEF_QDOC,
   warrantyValue: '15 years', warrantyLabel: 'warranty on interiors',
   stats: [],
@@ -46,11 +46,11 @@ const DEF_CONTENT = {
   pages: {
     home: {
       heroLabel: 'Value | Assurance | Aesthetic | Legacy | Integrity', heroTitle1: 'Spaces that feel', heroTitle2: 'unmistakably yours.',
-      heroText: 'From concept to completion, Vaali Design and Build designs, constructs and finishes homes and workspaces. One team for the building and the interiors.',
+      heroText: 'From concept to completion, Vaali Design and Build designs, constructs and finishes homes and workspaces in Bengaluru. One team for the building and the interiors.',
       heroCutout: CUT.turnkey, heroChips: ['Interior', 'Construction', 'Renovation', 'Turnkey Projects'],
       cardValue: '2 min', cardLabel: 'to an itemised estimate',
       introTitle1: 'Designed around', introTitle2: 'the way you live',
-      introText: 'Vaali Design and Build is a design and construction studio for beautifully crafted homes. We give every project individual, personal attention and hold it to a high standard of design, so the result reflects your style and the way your family lives.',
+      introText: 'Vaali Design and Build is an interior design and construction studio in Bengaluru for beautifully crafted homes. We give every project individual, personal attention and hold it to a high standard of design, so the result reflects your style and the way your family lives.',
       introImage1: IMG.loungeTv, introImage2: IMG.wardrobeOpen, introImage3: IMG.dining, introCutout: CUT.wardrobe,
       servicesTitle1: 'Everything a space needs,', servicesTitle2: 'in one studio',
       buildTitle1: 'Construction,', buildTitle2: 'start to finish',
@@ -62,7 +62,7 @@ const DEF_CONTENT = {
     about: {
       title1: 'A studio for', title2: 'calm, lasting homes', intro: 'We take on interiors, construction, renovation and turnkey projects, and oversee every part of the work so what you approve is what you get.',
       image: CUT.living, storyTitle1: 'Our', storyTitle2: 'story',
-      story: 'Vaali Design and Build is a comprehensive design studio, known for beautifully crafted interiors. Our aim is an individual, personal service that keeps the standard of design uncompromisingly high.',
+      story: 'Vaali Design and Build is a comprehensive design studio in Bengaluru, known for beautifully crafted interiors. Our aim is an individual, personal service that keeps the standard of design uncompromisingly high.',
       story2: 'Working with architects and the specific trades, we oversee every element of your project for a smooth, stress-free experience. Working this closely together means your project is unique and reflects your personal style and requirements.',
       image2: IMG.tvWood, image3: IMG.shelves, image4: IMG.kitchen,
       makingTitle1: 'How your interiors', makingTitle2: 'are made',
@@ -85,7 +85,7 @@ const DEF_CONTENT = {
       team: []
     },
     services: {
-      title1: 'Everything a space needs,', title2: 'in one studio', intro: 'Interiors, construction, renovation and complete turnkey projects, from a single wardrobe to a full villa.',
+      title1: 'Everything a space needs,', title2: 'in one studio', intro: 'Interiors, construction, renovation and complete turnkey projects in Bengaluru, from a single wardrobe to a full villa.',
       items: [
         {name: 'Interior Design', text: 'Complete design and execution for apartments, villas and independent homes, from the layout to the last light.', image: CUT.living, quote: 'home', includes: 'Space planning and 3D views\nWoodwork, wardrobes and storage\nFalse ceiling, lighting and paint\nFurniture, decor and styling'},
         {name: 'Construction Services', text: 'New homes built from the ground up, with planning, structure, services and finishing under one team.', image: CUT.villa, quote: '', link: '/construction', includes: 'Planning and design\nFoundation and structure\nBrickwork and plastering\nElectrical and plumbing\nFlooring and painting\nInteriors and handover'},
@@ -99,7 +99,7 @@ const DEF_CONTENT = {
       ]
     },
     construction: {
-      title1: 'We build', title2: 'our vision', intro: 'New homes, renovations and complete turnkey projects. One team for the building and the interiors, from concept to completion.',
+      title1: 'We build', title2: 'our vision', intro: 'New homes, renovations and complete turnkey projects in Bengaluru. One team for the building and the interiors, from concept to completion.',
       startTitle1: 'Construction,', startTitle2: 'start to finish', startImage: CUT.home,
       startText: 'Building a home usually means running after an architect, a contractor, an electrician and an interior designer. We bring that work together, so you always know who is responsible, what happens next and what it costs.',
       stages: [
@@ -245,7 +245,10 @@ function applySite(s) {
   S.gallery = (s?.gallerySaved ? s.gallery : SAMPLE_GALLERY).filter(p => p.published !== false).sort(byOrder);
 }
 async function load() {
-  try { applySite(await api('site')); } catch { applySite(null); }
+  // Pages from our server carry their data, so nothing has to be fetched before the first paint.
+  const ready = $('site-data');
+  if (ready) applySite(JSON.parse(ready.textContent));
+  else try { applySite(await api('site')); } catch { applySite(null); }
   S.loaded = true; subs.forEach(f => { try { f(); } catch (e) { console.error(e); } });
 }
 const saveLead = item => api('lead', item);
@@ -281,7 +284,7 @@ document.addEventListener('click', e => { if (document.body.classList.contains('
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menu')) { setMenu(false); $('burger').focus(); } });
 function renderChrome() {
   const c = S.content, page = document.body.dataset.page;
-  const cur = {home: '/', about: '/about', services: '/services', construction: '/construction', projects: '/projects', project: '/projects', gallery: '/gallery', contact: '/contact'}[page];
+  const cur = {home: '/', about: '/about', services: '/services', service: '/services', construction: '/construction', projects: '/projects', project: '/projects', gallery: '/gallery', contact: '/contact'}[page];
   const logo = logoHTML(c);
   $('nav').innerHTML = `<div class="wrap"><a class="logo" href="/" aria-label="${esc(bn())} home">${logo}</a>
     <nav class="links" id="links" aria-label="Main">${PAGES.map(([h, l]) => `<a href="${h}" ${h === cur ? 'aria-current="page"' : ''}>${l}</a>`).join('')}<div class="mcta"><a class="btn ghost" href="/contact">Book a visit</a><a class="btn" href="/quote">Instant quote</a></div></nav>
@@ -296,7 +299,7 @@ function renderChrome() {
     <div class="fcols">
       <div class="flogo">${logo}${c.tagline ? `<span class="tagline">${esc(c.tagline)}</span>` : ''}</div>
       <div><h4>Explore</h4>${PAGES.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}<a href="/quote">Instant quote</a></div>
-      <div><h4>Services</h4>${(c.pages.services.items || []).slice(0, 6).map(s => `<a href="/services#${esc(slug(s.name))}">${esc(s.name)}</a>`).join('')}</div>
+      <div><h4>Services</h4>${(c.pages.services.items || []).map(s => `<a href="${esc(svcHref(s))}">${esc(s.name)}</a>`).join('')}</div>
       <div><h4>Contact</h4>${tel ? `<a href="tel:+${tel}">${esc(c.phone)}</a>` : ''}${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}<span>${esc(c.address)}</span><span>${esc(c.hours)}</span></div>
       ${soc.length ? `<div><h4>Follow</h4>${soc.map(s => `<a href="${esc(s[1])}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</div>` : ''}
     </div>
@@ -306,9 +309,12 @@ function renderChrome() {
   bottomNav(c, tel, wa, page);
   const w = $('wa');
   if (w) { w.hidden = !wa; if (wa) w.href = wa; }
-  const t = document.body.dataset.title;
-  document.title = (t ? t + ' · ' : '') + bn();
-  document.querySelector('meta[name=description]')?.setAttribute('content', c.seoDescription || '');
+  // The server already wrote this page's own title and description (api/_seo.js).
+  if (!$('site-data')) {
+    const t = document.body.dataset.title;
+    document.title = (t ? t + ' · ' : '') + bn();
+    document.querySelector('meta[name=description]')?.setAttribute('content', c.seoDescription || '');
+  }
 }
 /* ---------- theme ---------- */
 const getTheme = () => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
@@ -347,6 +353,8 @@ function bottomNav(c, tel, wa, page) {
     <a class="wa-i" href="${esc(wa || '/contact')}" ${ext(wa)}>${IC.wa}<span>WhatsApp</span></a>
     <a href="/projects" ${cur('projects')}>${IC.grid}<span>Projects</span></a>`;
 }
+// A service that names a whole page as its link, such as /construction, uses that page. Every other service has its own.
+const svcHref = s => /^\/[\w-]+$/.test(s.link || '') ? s.link : '/services/' + slug(s.name);
 const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /* ---------- effects ---------- */
@@ -393,5 +401,5 @@ function closeLb() { $('lb')?.classList.remove('open'); }
 
 addEventListener('scroll', () => $('nav')?.classList.toggle('scrolled', scrollY > 12), {passive: true});
 
-window.V = {IC, setTheme, getTheme, themeBtn, IMG, CUT, isCut, DEF_CONTENT, DEF_PRICING, SAMPLE_PROJECTS, SAMPLE_GALLERY, S, api, load, onData, saveLead, calcQuote, esc, safeUrl, inr, lakh, digits, tc, mergeDeep, mergeContent, logoHTML, fmtDate, newId, $, bn, waLink, renderChrome, reveal, tilt, parallax, toast, lightbox, slug, byOrder};
+window.V = {IC, setTheme, getTheme, themeBtn, IMG, CUT, isCut, DEF_CONTENT, DEF_PRICING, SAMPLE_PROJECTS, SAMPLE_GALLERY, S, api, load, onData, saveLead, calcQuote, esc, safeUrl, inr, lakh, digits, tc, mergeDeep, mergeContent, logoHTML, fmtDate, newId, $, bn, waLink, renderChrome, reveal, tilt, parallax, toast, lightbox, slug, svcHref, byOrder};
 }
