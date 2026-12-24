@@ -261,6 +261,15 @@ const ownArt = c => c.brand === DEF_CONTENT.brand;
 const logoHTML = c => safeUrl(c.logo) ? `<img src="${esc(c.logo)}" alt="${esc(bn())}">` : `<span class="mark">${themed('mark', 419, 240)}</span><span class="name">${ownArt(c) ? themed('name-full', 768, 242) : `<b>${esc(c.brand || 'VAALI')}</b>`}</span>`;
 // Letters set apart one by one, so the line can be stretched to the exact width of the word above it.
 const spread = t => [...String(t).trim().toUpperCase()].map(ch => ch === ' ' ? '<i></i>' : `<span>${esc(ch)}</span>`).join('');
+// The large footer name. Each letter is drawn (Syne, 640 high) so that the value it stands for can sit under it at the letter's exact width.
+const LETTERS = {V: [1120, 'M388 640 0 0H282L613 615H511L842 0H1120L736 640Z'], A: [1140, 'M224 543V393H908V543ZM0 640 429 0H707L1140 640H865L494 67H643L275 640Z'], L: [833, 'M250 0V450H833V640H0V0Z'], I: [250, 'M0 0H250V640H0Z']};
+function bigName(c) {
+  const name = c.brand || 'VAALI', words = String(c.pages.home.heroLabel || '').split('|').map(w => w.trim()).filter(Boolean);
+  if (!ownArt(c)) return `<div class="wordmark">${esc(name)}</div>`;
+  const fits = words.length === name.length && words.every((w, i) => w[0].toUpperCase() === name[i]);
+  return `<svg width="0" height="0" style="position:absolute"><linearGradient id="wmfill" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="640"><stop class="wm1"/><stop class="wm2" offset="1"/></linearGradient></svg>
+    <div class="wletters">${[...name].map((ch, i) => `<div class="wl ${ch === 'I' ? 'thin' : ''}"><svg viewBox="0 0 ${LETTERS[ch][0]} 640"><path fill="url(#wmfill)" d="${LETTERS[ch][1]}"/></svg>${fits ? `<div class="wword">${[...words[i]].map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}</div>`).join('')}</div>`;
+}
 function setMenu(open) {
   const l = $('links'), b = $('burger');
   if (!l || !b) return;
@@ -291,7 +300,7 @@ function renderChrome() {
       <div><h4>Contact</h4>${tel ? `<a href="tel:+${tel}">${esc(c.phone)}</a>` : ''}${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}<span>${esc(c.address)}</span><span>${esc(c.hours)}</span></div>
       ${soc.length ? `<div><h4>Follow</h4>${soc.map(s => `<a href="${esc(s[1])}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</div>` : ''}
     </div>
-    <div class="lockup" aria-hidden="true"><div class="wordmark">${esc(c.brand || 'VAALI')}</div>${c.brandSub ? `<div class="wsub">${spread(c.brandSub)}</div>` : ''}${c.tagline ? `<div class="wtag">${c.tagline.split('|').map(x => `<span>${esc(x.trim())}</span>`).join('<i></i>')}</div>` : ''}</div>
+    <div class="lockup" aria-hidden="true">${bigName(c)}${c.brandSub ? `<div class="wsub">${spread(c.brandSub)}</div>` : ''}${c.tagline ? `<div class="wtag">${c.tagline.split('|').map(x => `<span>${esc(x.trim())}</span>`).join('<i></i>')}</div>` : ''}</div>
     <div class="legal"><span>© ${new Date().getFullYear()} ${esc(bn())}. All rights reserved.</span><span>Designed and maintained by <a href="https://www.liuantum.com" target="_blank" rel="noopener">Liuantum LLP</a></span><span><a href="/admin">Admin</a></span></div></div>`;
   const wa = waLink(`Hi ${bn()}, I'd like to talk about my space.`);
   bottomNav(c, tel, wa, page);

@@ -412,12 +412,22 @@ footer .bigline{font-size:clamp(40px,5.6vw,80px);max-width:17ch;margin-bottom:30
 .fcols a,.fcols span{display:block;text-decoration:none;margin-bottom:8px;color:var(--ink2)}
 .fcols a:hover{color:var(--ink)}
 .wordmark{font-family:var(--wide);font-weight:800;font-size:min(19vw,268px);line-height:.8;letter-spacing:-.02em;white-space:nowrap;color:transparent;background:linear-gradient(180deg,var(--sand),var(--alt));-webkit-background-clip:text;background-clip:text}
-.lockup{--u:min(19vw,268px);width:fit-content;margin:56px auto 0}
+/* The I is too thin for a readable word, so its column (--thin) is wider than the letter. --k is the width of V, A, A and L together, in letter heights. */
+.lockup{--gap:2.3cqw;--thin:15.2cqw;--k:6.614;--wm1:var(--sand);--wm2:var(--alt);container-type:inline-size;margin-top:56px;text-align:center}
+.wm1{stop-color:var(--wm1)}.wm2{stop-color:var(--wm2)}
+/* letter height: what is left of the width after the gaps, shared by the letters' widths */
+.wletters{--h:calc((100cqw - 4*var(--gap) - var(--thin))/var(--k));display:flex;justify-content:space-between}
+.wl{display:grid;justify-items:center}
+.wl svg{height:var(--h);width:auto;display:block}
+.wword{width:0;min-width:100%;display:flex;justify-content:space-between;margin-top:.7em;font:500 3.65cqw/1 var(--sans);color:var(--ink2)}
+.wword span:first-child{color:var(--brass);font-weight:700}
+.wl.thin{width:var(--thin)}
 .wsub,.wtag{display:flex;align-items:center;justify-content:space-between}
-.wsub{margin:calc(var(--u)*.13) calc(var(--u)*.05) 0 calc(var(--u)*.006);font:600 calc(var(--u)*.235)/.8 var(--sans);color:var(--brass)}
+.wsub{margin:3.4cqw -.05em 0 -.075em;font:600 5.1cqw/.8 var(--sans);color:var(--brass)}
 .wsub i{width:.12em}
-.wtag{margin:calc(var(--u)*.1 + 4px) calc(var(--u)*.062) 0 calc(var(--u)*.024);font:500 max(calc(var(--u)*.066),13px)/1.3 var(--sans);color:var(--ink2)}
+.wtag{margin-top:calc(2.2cqw + 4px);font:500 max(1.43cqw,13px)/1.3 var(--sans);color:var(--ink2)}
 .wtag i{flex:1;height:1px;margin:0 1em;background:var(--brass);opacity:.45}
+html[data-theme=dark] .lockup{--wm1:#5E4526;--wm2:#3F301D}
 .legal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin-top:26px}
 .legal a{color:inherit}
 .wa{position:fixed;right:18px;bottom:18px;z-index:65;width:56px;height:56px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 14px 30px -10px rgba(0,0,0,.35)}
