@@ -52,7 +52,7 @@ const PAGE_SCHEMA = {
     ['Team', [ARR('team', 'Team members', [T('name', 'Name', {half: 1}), T('role', 'Role', {half: 1}), IM('photo', 'Photo')], {item: 'person', hint: 'Leave empty to hide the team section.'})]]]},
   services: {label: 'Services', url: '/services', groups: [
     ['Page header', head()],
-    ['Services', [ARR('items', 'Services', [T('name', 'Service name', {half: 1}), SEL('quote', 'Opens the quote as', () => [['', 'No estimate, book a site visit'], ['home', 'Full home'], ...PR.rooms.map(r => [r.id, r.name]), ['commercial', 'Commercial'], ['design', 'Design only']], {half: 1}), TA('text', 'Short description'), TA('details', 'More detail (services page and its own page)'), LINES('includes', 'What’s included (one per line)', {str: 1}), IM('image', 'Photo'), IM('cutout', 'Small cutout over the photo (optional)', {cutouts: 1}), T('link', 'Page to open for more, e.g. /construction (optional)')], {item: 'service'})]]]},
+    ['Services', [ARR('items', 'Services', [T('name', 'Service name', {half: 1}), SEL('quote', 'Opens the quote as', () => [['', 'No estimate, book a site visit'], ['home', 'Full home'], ...PR.rooms.map(r => [r.id, r.name]), ['commercial', 'Commercial'], ['design', 'Design only']], {half: 1}), TA('text', 'Short description'), TA('details', 'More detail (services page)'), LINES('includes', 'What’s included (one per line)', {str: 1}), IM('image', 'Photo'), IM('cutout', 'Small cutout over the photo (optional)', {cutouts: 1}), T('link', 'Page to open for more, e.g. /construction (optional)')], {item: 'service'})]]]},
   construction: {label: 'Construction', url: '/construction', groups: [
     ['Page header', head()],
     ['New homes', [T('startTitle1', 'Title', {half: 1}), T('startTitle2', 'Title (gold italic)', {half: 1}), TA('startText', 'Text'), IM('startImage', 'Picture', {cutouts: 1}), ARR('stages', 'What is included', [T('name', 'Name'), TA('text', 'Description')], {item: 'stage'})]],
@@ -71,7 +71,7 @@ const SITE_SCHEMA = [
   ['Brand', [T('brand', 'Brand name', {half: 1}), T('brandSub', 'Second line', {half: 1}), T('tagline', 'Line under the footer logo'), IM('logo', 'Logo (optional, replaces the built-in logo)')]],
   ['Contact details', [T('phone', 'Phone', {half: 1}), T('whatsapp', 'WhatsApp number', {half: 1}), T('email', 'Email', {half: 1}), T('hours', 'Opening hours', {half: 1}), TA('address', 'Studio address'), T('mapLink', 'Google Maps link (https://…)')]],
   ['Social links', [T('instagram', 'Instagram link', {half: 1}), T('facebook', 'Facebook link', {half: 1}), T('youtube', 'YouTube link', {half: 1}), T('pinterest', 'Pinterest link', {half: 1})]],
-  ['Footer & search', [T('footerTitle1', 'Footer line', {half: 1}), T('footerTitle2', 'Footer line (gold)', {half: 1}), TA('seoDescription', 'Search engine description (home page)'), T('googleVerify', 'Google Search Console code (paste the HTML tag or its content value)')]],
+  ['Footer & search', [T('footerTitle1', 'Footer line', {half: 1}), T('footerTitle2', 'Footer line (gold)', {half: 1}), TA('seoDescription', 'Search engine description')]],
   ['Numbers', [ARR('stats', 'Stats', [T('value', 'Number, e.g. 120+', {half: 1}), T('label', 'Label, e.g. homes delivered', {half: 1})], {item: 'stat', hint: 'Shown on Home and Studio. Leave empty until you have real numbers.'})]],
   ['Warranty', [T('warrantyValue', 'Warranty, e.g. 15 years (empty hides it)', {half: 1}), T('warrantyLabel', 'What it covers', {half: 1})]],
   ['Process steps', [ARR('process', 'Steps', [T('name', 'Step'), TA('text', 'Description')], {item: 'step'})]],
