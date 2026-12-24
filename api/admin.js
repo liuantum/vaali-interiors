@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import '../assets/js/quotation.js';
 import {hasStore, getJSON, setJSON, hgetall, hget, quoteNumber, hset, hsetMany, hdel, storeWorks, send, body, clean, safeId, limit} from './_lib.js';
 import {checkPassword, currentAdmin, okEmail, passwordProblem, sessionCookie, setEmail, setPassword, setupPassword, tidyEmail} from './_account.js';
+import {addresses, alertTo, testAlert} from './_alerts.js';
 import {allViews, delViews, getAdmin} from './_db.js';
 import {uploadsWork} from './_files.js';
 import {mailSet, sendMail} from './_mail.js';
@@ -22,9 +23,9 @@ export default async function handler(req, res) {
     if (!me) return send(res, 401, {error: 'Please sign in again'});
     switch (b.action) {
       case 'all': {
-        const [leads, meta, contacts, projects, gallery, content, pricing, flags, quotes, qviews, qreply, catalogue] = await Promise.all([hgetall('leads'), hgetall('meta'), hgetall('contacts'), hgetall('projects'), hgetall('gallery'), getJSON('content'), getJSON('pricing'), getJSON('flags'), hgetall('quotes'), allViews(), hgetall('qreply'), getJSON('catalogue')]);
+        const [leads, meta, contacts, projects, gallery, content, pricing, flags, quotes, qviews, qreply, catalogue, alerts, alertLog, alertDefault] = await Promise.all([hgetall('leads'), hgetall('meta'), hgetall('contacts'), hgetall('projects'), hgetall('gallery'), getJSON('content'), getJSON('pricing'), getJSON('flags'), hgetall('quotes'), allViews(), hgetall('qreply'), getJSON('catalogue'), getJSON('alerts'), getJSON('alertlog'), alertTo()]);
         const list = o => Object.entries(o).map(([id, x]) => ({...x, id}));
-        return send(res, 200, {leads: Object.values(leads), meta, contacts: list(contacts), projects: list(projects), gallery: list(gallery), content, pricing, catalogue, flags: flags || {}, quotes: list(quotes), qviews, qreply});
+        return send(res, 200, {leads: Object.values(leads), meta, contacts: list(contacts), projects: list(projects), gallery: list(gallery), content, pricing, catalogue, flags: flags || {}, quotes: list(quotes), qviews, qreply, alerts: {to: alerts?.to || '', now: alertDefault.join(', '), log: alertLog}});
       }
       case 'changePassword': case 'changeEmail': {
         if (!(await limit('confirm', 'admin', 10, 900))) return send(res, 429, {error: 'Too many tries. Wait 15 minutes.'});
@@ -46,6 +47,19 @@ export default async function handler(req, res) {
         try { await sendMail(me.email, 'Vaali admin: test email', 'Email is working. Password reset links will arrive at this address.\n\nVAALI Design and Build'); }
         catch (e) { console.error('Test email:', e.code || '', e.message); return send(res, 502, {error: e.code === 'EAUTH' ? 'The email account refused the sign-in. Check SMTP_USER and SMTP_PASSWORD.' : 'The email could not be sent. Check SMTP_HOST and SMTP_PORT.'}); }
         return send(res, 200, {ok: true});
+      }
+      // Kept apart from the site content, which is public.
+      case 'saveAlerts': {
+        const to = addresses(b.to), wrong = to.find(x => !okEmail(x));
+        if (wrong) return send(res, 400, {error: `Check this address: ${wrong}`});
+        await setJSON('alerts', {to: to.join(', ')});
+        return send(res, 200, {ok: true, to: to.join(', '), now: (await alertTo()).join(', ')});
+      }
+      case 'testAlert': {
+        if (!mailSet()) return send(res, 503, {error: 'Add the SMTP settings in Hostinger first'});
+        if (!(await limit('testmail', 'admin', 5, 900))) return send(res, 429, {error: 'Too many test emails. Wait 15 minutes.'});
+        try { return send(res, 200, {ok: true, to: (await testAlert()).join(', ')}); }
+        catch (e) { console.error('Test alert:', e.code || '', e.message); return send(res, 502, {error: e.code === 'EAUTH' ? 'The email account refused the sign-in. Check SMTP_USER and SMTP_PASSWORD.' : 'The email could not be sent. Check SMTP_HOST, SMTP_PORT and the addresses.'}); }
       }
       case 'saveDoc': if (!['content', 'pricing'].includes(b.kind)) break; await setJSON(b.kind, b.data || {}); return send(res, 200, {ok: true});
       // The saved list of categories and items. It holds rates, so it is never sent to the public website.

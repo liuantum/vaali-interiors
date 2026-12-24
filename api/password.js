@@ -6,7 +6,10 @@ import {getAdmin} from './_db.js';
 import {mailSet, sendMail} from './_mail.js';
 
 async function emailLink(email) {
-  const a = await getAdmin(), site = (process.env.SITE_URL || a?.site_url || '').replace(/\/+$/, '');
+  const a = await getAdmin();
+  let site = (process.env.SITE_URL || a?.site_url || '').replace(/\/+$/, '');
+  // The temporary Hostinger address stopped working when the real domain was connected.
+  if (/\.hostingersite\.com$/.test(site)) site = 'https://vaalienterprises.com';
   if (!a || a.email !== email || !site) return;
   // The token sits after the #, so it never reaches server logs.
   const link = `${site}/admin#reset=${await newResetToken()}`;

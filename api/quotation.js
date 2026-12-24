@@ -1,6 +1,7 @@
 // GET /api/quotation?t=<token>: the quotation behind a customer's private link.
 // POST /api/quotation {t, action: accept | changes, rev, name, message}: the customer's reply.
 import '../assets/js/quotation.js';
+import {alertStudio, replyAlert} from './_alerts.js';
 import {addView} from './_db.js';
 import {hasStore, hget, hset, send, body, clean, limit, ip} from './_lib.js';
 import {currentAdmin} from './_account.js';
@@ -33,6 +34,7 @@ export default async function handler(req, res) {
     const reply = {action: b.action, name, message, rev: d.rev, total: totals(d).total, at: Date.now()};
     await hset('qreply', t, reply);
     if (b.action === 'accept' && d.leadId) await hset('meta', d.leadId, {...((await hget('meta', d.leadId)) || {}), status: 'won', updatedAt: Date.now()});
+    alertStudio(replyAlert({...d, id: t}, reply));
     send(res, 200, {ok: true, reply: {action: reply.action, name, at: reply.at}});
   } catch (e) { send(res, 500, {error: 'Something went wrong. Please try again.'}); }
 }

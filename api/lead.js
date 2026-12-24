@@ -1,6 +1,7 @@
 // POST /api/lead: a visitor saves a quote or an enquiry. A saved quote also becomes a quotation with its own link.
 import crypto from 'node:crypto';
 import '../assets/js/quotation.js';
+import {alertStudio, leadAlert} from './_alerts.js';
 import {hasStore, getJSON, hset, hhas, quoteNumber, send, body, clean, safeId, limit, ip} from './_lib.js';
 const {buildQuotation, calcQuote, withDefaults, qdocWith} = globalThis.VQ;
 export default async function handler(req, res) {
@@ -32,6 +33,7 @@ export default async function handler(req, res) {
       }
     }
     await hset('leads', item.id, item);
+    alertStudio(leadAlert(item));
     send(res, 200, {ok: true, id: item.id, quotation: item.quotation});
   } catch (e) { send(res, 500, {error: 'Could not save'}); }
 }

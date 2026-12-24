@@ -48,7 +48,7 @@ The server sends every page as finished HTML: `api/_render.js` runs the same pag
 2. Databases: create a **Hostinger MySQL** database and choose **Add to app**. Hostinger adds `DATABASE_URL`. (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` and `DB_NAME` also work; use `127.0.0.1` as the host.)
 3. Environment variables, then restart the app:
    - `ADMIN_PASSWORD`: used only for the first sign-in. After that the password lives (hashed) in the `vaali_admins` table and this variable can be removed.
-   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`: the mailbox that sends password reset links. Port 465 uses SSL, other ports STARTTLS. Gmail: `smtp.gmail.com`, `465`, with a Google app password. Hostinger Email: `smtp.hostinger.com`, `465`. `SMTP_FROM` is optional.
+   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`: the mailbox that sends password reset links and alerts for new enquiries, quotes and quotation replies. Alerts go to the contact email on the website, or to the addresses set under Login & security (`api/_alerts.js`). Port 465 uses SSL, other ports STARTTLS. Gmail: `smtp.gmail.com`, `465`, with a Google app password. Hostinger Email: `smtp.hostinger.com`, `465`. `SMTP_FROM` is optional.
    - Optional: `SESSION_SECRET` (extra random text for signing sessions) and `SITE_URL` (such as `https://example.com`, used in reset links; otherwise the address the admin last signed in from).
 4. Open `/admin` and sign in with your email and `ADMIN_PASSWORD`. That creates the admin account. Change the password or email, and send a test email, under **Login & security**. The tables are created automatically.
 
