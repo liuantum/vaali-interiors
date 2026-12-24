@@ -156,7 +156,7 @@ html[data-theme=dark] .savebar .btn:not(.ghost){background:var(--on-solid);borde
 /* shell */
 .side{gap:14px;padding:22px 14px 14px;overflow-y:auto}
 .side .logo{padding:0 10px 8px}
-.side .logo .mark img{height:36px}.side .logo .name img{height:19px}
+.side .logo .mark img{height:36px}.side .logo .name img{height:34px}
 .side nav{gap:16px}
 .navg{display:grid;gap:2px}
 .navg>span{font-size:12px;color:var(--muted);padding:0 12px 5px}
@@ -364,7 +364,7 @@ form.panel .formnote:empty{display:none}
   .textbtn{min-height:40px}
   textarea{field-sizing:content;min-height:104px;max-height:60vh}
 }
-@media(max-width:400px){.side .logo{gap:8px}.side .logo img{width:auto!important;flex:none}.side .logo .mark img{height:30px}.side .logo .name img{height:16px}.sidefoot{gap:0}.sidefoot a,.sidefoot button:not(.theme){padding:8px 6px}}
+@media(max-width:400px){.side .logo{gap:8px}.side .logo img{width:auto!important;flex:none}.side .logo .mark img{height:30px}.side .logo .name img{height:28px}.sidefoot{gap:0}.sidefoot a,.sidefoot button:not(.theme){padding:8px 6px}}
 @media(max-width:900px){
   .qit>b{grid-column:1}.qit>.mini{grid-column:2/-1}
   .qit.nq{grid-template-columns:1fr 1.4fr}.qit.nq>.mini{grid-column:1/-1}
@@ -374,3 +374,5 @@ form.panel .formnote:empty{display:none}
   .pkc label{align-items:flex-start}.pkc .pkh{align-items:center}
 }
 @media(max-width:900px){.qs .qnote{margin-bottom:10px}.qadd .textbtn{min-height:42px;flex:1 1 auto}}
+@media(max-width:480px){.lcard .lcut{width:86px;top:-52px;right:4px}}
+@media(max-width:350px){.side .logo{gap:6px}.side .logo .mark img{height:24px}.side .logo .name img{height:23px}.sidefoot a,.sidefoot button:not(.theme){font-size:12.5px;padding:8px 4px}.theme{width:36px}}

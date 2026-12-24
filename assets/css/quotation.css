@@ -57,7 +57,7 @@ html[data-theme=dark] .qsum .disc{color:#8FD8A6}
 @media screen and (max-width:700px){
   .qpage{width:calc(100% - 28px);padding-top:16px}
   .qhead{gap:12px}
-  .qhead .logo .mark img{height:32px}.qhead .logo .name img{height:17px}
+  .qhead .logo .mark img{height:32px}.qhead .logo .name img{height:32px}
   .qno b{font-size:13px}
   .qhero,.qtwo{grid-template-columns:1fr;gap:18px}
   .qtwo{gap:0}
@@ -86,3 +86,4 @@ html[data-theme=dark] .qsum .disc{color:#8FD8A6}
 @media screen and (max-width:700px){footer{background:none}.qform2 button{width:100%}}
 @media screen and (max-width:700px){.qsec tr.sub{grid-template-columns:1fr auto;border-top:1px solid var(--line);padding:14px 0 2px}.qsec tr.sub th{border:0;padding:0}.qsec tr.sub td:first-child,.qsec tr.sub td{grid-column:auto;border:0;padding:0;font-size:14px}.qsec tr.sub+tr{border-top:0}}
 @media print{.qsec tr.sub{break-after:avoid}}
+@media screen and (max-width:360px){.qhead{gap:10px}.qhead .logo{gap:8px}.qhead .logo .mark img{height:26px}.qhead .logo .name img{height:25px}.qno b{white-space:nowrap;font-size:13px}}

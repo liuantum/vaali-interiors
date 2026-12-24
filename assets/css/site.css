@@ -81,7 +81,7 @@ p{margin:0 0 1em}
 .logo img{height:40px;width:auto}
 .logo{gap:14px}
 .logo .mark img{height:46px}
-.logo .name img{height:25px}
+.logo .name img{height:42px}
 .tagline{display:block;font-family:var(--sans);font-weight:500;letter-spacing:.02em;font-size:10.5px;line-height:1.2;color:var(--ink2)}
 img.on-dark,html[data-theme=dark] img.on-light{display:none}
 html[data-theme=dark] img.on-dark{display:block}
@@ -405,7 +405,7 @@ footer .bigline{font-size:clamp(40px,5.6vw,80px);max-width:17ch;margin-bottom:30
 .fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:30px;border-top:1px solid var(--line);padding-top:40px;margin-top:64px;font-size:15px}
 .flogo{display:grid;justify-items:start;align-content:start;gap:16px}
 .flogo .mark img{height:74px;width:auto}
-.flogo .name img{height:30px;width:auto}
+.flogo .name img{height:52px;width:auto}
 .fcols .flogo span{margin:0}
 .fcols .tagline{font-size:13.5px}
 .fcols h4{font-family:var(--sans);font-weight:500;margin:0 0 12px;color:var(--muted);font-size:13px}
@@ -466,7 +466,7 @@ html[data-theme=dark] .theme .moon{display:block}
   .logo{font-size:19px;letter-spacing:.16em}
   .logo{gap:11px}
   .logo .mark img{height:38px}
-  .logo .name img{height:21px}
+  .logo .name img{height:35px}
   .flogo{grid-column:1/-1}
   .hero{padding:14px 0 56px}
   .herovals::before{display:none}
@@ -626,7 +626,7 @@ p{text-wrap:pretty}
 .cinfo>div>div{min-width:0}
 .cinfo b{overflow-wrap:anywhere}
 @media(min-width:701px) and (max-width:900px){.svc{grid-template-columns:1fr 1fr}.pgrid{grid-template-columns:1fr 1fr}.bigcut,.compare,.simg{max-width:620px;margin-inline:auto;width:100%}}
-@media(max-width:350px){.cinfo b{font-size:14.5px}.cinfo>div{padding:14px 12px;gap:12px}}
+@media(max-width:350px){.nav .logo{gap:9px}.nav .logo .mark img{height:33px}.nav .logo .name img{height:32px}.cinfo b{font-size:14.5px}.cinfo>div{padding:14px 12px;gap:12px}}
 @media(max-width:350px){.herocard{padding:8px 10px;gap:7px;max-width:132px}.herocard.warr{max-width:none;padding:8px 10px}.herocard small,.herocard span{font-size:10.5px}}
 
 /* services: picture tiles */
@@ -680,3 +680,4 @@ html[data-theme=dark] .tile.ink{box-shadow:inset 0 0 0 1px var(--line)}
 }
 @media(prefers-reduced-motion:reduce){.tile .pic,.tile .go{transition:none;transform:none!important}}
 @media(max-width:350px){.tile.wide .tx{padding:16px}.tile.wide p{font-size:13.5px;-webkit-line-clamp:4}}
+@media(min-width:1001px) and (max-width:1150px){.nav .logo{gap:11px}.nav .logo .mark img{height:38px}.nav .logo .name img{height:35px}}

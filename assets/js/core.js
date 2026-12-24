@@ -256,9 +256,9 @@ const bn = () => (tc(S.content.brand || 'Vaali') + ' ' + tc(S.content.brandSub |
 const waLink = text => { let n = digits(S.content.whatsapp || S.content.phone); if (n.length === 10) n = '91' + n; return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(text) : ''; };
 // One image per theme; site.css shows the matching one.
 const themed = (name, w, h, alt = '') => ['', '-dark'].map(t => `<img class="${t ? 'on-dark' : 'on-light'}" src="/assets/img/brand/${name}${t}.webp" width="${w}" height="${h}" alt="${esc(alt)}">`).join('');
-// The logo artwork spells out VAALI, so a different name set in the admin falls back to text.
+// The logo artwork spells out VAALI, Design and Build, so a different name set in the admin falls back to text.
 const ownArt = c => c.brand === DEF_CONTENT.brand;
-const logoHTML = c => safeUrl(c.logo) ? `<img src="${esc(c.logo)}" alt="${esc(bn())}">` : `<span class="mark">${themed('mark', 419, 240)}</span><span class="name">${ownArt(c) ? themed('name', 768, 160) : `<b>${esc(c.brand || 'VAALI')}</b>`}</span>`;
+const logoHTML = c => safeUrl(c.logo) ? `<img src="${esc(c.logo)}" alt="${esc(bn())}">` : `<span class="mark">${themed('mark', 419, 240)}</span><span class="name">${ownArt(c) ? themed('name-full', 768, 242) : `<b>${esc(c.brand || 'VAALI')}</b>`}</span>`;
 function setMenu(open) {
   const l = $('links'), b = $('burger');
   if (!l || !b) return;
