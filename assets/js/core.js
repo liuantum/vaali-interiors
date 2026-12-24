@@ -259,6 +259,8 @@ const themed = (name, w, h, alt = '') => ['', '-dark'].map(t => `<img class="${t
 // The logo artwork spells out VAALI, Design and Build, so a different name set in the admin falls back to text.
 const ownArt = c => c.brand === DEF_CONTENT.brand;
 const logoHTML = c => safeUrl(c.logo) ? `<img src="${esc(c.logo)}" alt="${esc(bn())}">` : `<span class="mark">${themed('mark', 419, 240)}</span><span class="name">${ownArt(c) ? themed('name-full', 768, 242) : `<b>${esc(c.brand || 'VAALI')}</b>`}</span>`;
+// Letters set apart one by one, so the line can be stretched to the exact width of the word above it.
+const spread = t => [...String(t).trim().toUpperCase()].map(ch => ch === ' ' ? '<i></i>' : `<span>${esc(ch)}</span>`).join('');
 function setMenu(open) {
   const l = $('links'), b = $('burger');
   if (!l || !b) return;
@@ -289,7 +291,7 @@ function renderChrome() {
       <div><h4>Contact</h4>${tel ? `<a href="tel:+${tel}">${esc(c.phone)}</a>` : ''}${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}<span>${esc(c.address)}</span><span>${esc(c.hours)}</span></div>
       ${soc.length ? `<div><h4>Follow</h4>${soc.map(s => `<a href="${esc(s[1])}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</div>` : ''}
     </div>
-    <div class="wordmark" aria-hidden="true">${esc(c.brand || 'VAALI')}</div>
+    <div class="lockup" aria-hidden="true"><div class="wordmark">${esc(c.brand || 'VAALI')}</div>${c.brandSub ? `<div class="wsub">${spread(c.brandSub)}</div>` : ''}${c.tagline ? `<div class="wtag">${c.tagline.split('|').map(x => `<span>${esc(x.trim())}</span>`).join('<i></i>')}</div>` : ''}</div>
     <div class="legal"><span>© ${new Date().getFullYear()} ${esc(bn())}. All rights reserved.</span><span>Designed and maintained by <a href="https://www.liuantum.com" target="_blank" rel="noopener">Liuantum LLP</a></span><span><a href="/admin">Admin</a></span></div></div>`;
   const wa = waLink(`Hi ${bn()}, I'd like to talk about my space.`);
   bottomNav(c, tel, wa, page);
