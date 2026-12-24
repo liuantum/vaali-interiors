@@ -6,6 +6,7 @@ Multi-page, light-theme website with an instant quotation and a full admin. Plai
 - `/` Home: layered 3D hero (arch photo, real photo cutouts, parallax), services, featured projects, process, quote banner, gallery, materials, FAQs
 - `/about` Studio: story, values, team, process, materials, client words
 - `/services` Services with details, what's included, starting prices and a link into the quote
+- `/services/<name>` One page per service, made from the services in the admin plus the longer text in `assets/js/service-guide.js`. A service whose link is a whole page (Construction Services: `/construction`) uses that page instead
 - `/construction` New homes, build process, renovation with a before/after slider, turnkey and construction questions
 - `/projects` and `/project?id=…` Projects with filters, and a page per project with its photo gallery and lightbox
 - `/gallery` Masonry photo gallery with categories and lightbox
@@ -34,6 +35,13 @@ Multi-page, light-theme website with an instant quotation and a full admin. Plai
 - `assets/img/cutouts/` transparent pictures; `assets/img/photos/` room photos
 - `server.js` web server and page routes
 - `api/` site, lead, quotation, login, logout, password, admin, upload (`api/_db.js` MySQL storage, `api/_files.js` uploads folder, `api/_account.js` admin account and sessions, `api/_mail.js` SMTP email, `api/_lib.js` shared helpers)
+
+## Search engines
+The server sends every page as finished HTML: `api/_render.js` runs the same page scripts as the browser, and `api/_seo.js` adds the title, description, canonical address, link preview and structured data. `/sitemap.xml` and `/robots.txt` are made from the current content. Sample projects are left out until real ones are added.
+- Titles and descriptions: `PAGES` in `api/_seo.js` and `assets/js/service-guide.js`. The home page description is in the admin (Site settings > Footer & search).
+- Addresses follow the domain the visitor uses; `vaalienterprises.com` always counts as `https://vaalienterprises.com`, with or without www. Set `SITE_URL` to force another one.
+- Google Search Console: paste the HTML tag under Site settings > Footer & search, save, then press Verify in Search Console and submit `sitemap.xml`.
+- Hostinger blocks Google on its temporary `hostingersite.com` addresses, so connect the real domain first.
 
 ## Hostinger setup
 1. Add the site as a Node.js app (upload the ZIP or connect the GitHub repo). Framework: Express, Node 22, entry file `server.js`, package manager npm, build command and output directory empty.

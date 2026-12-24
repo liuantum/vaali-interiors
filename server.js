@@ -12,6 +12,7 @@ import site from './api/site.js';
 import upload from './api/upload.js';
 import {hasStore, storeWorks} from './api/_db.js';
 import {uploadDir} from './api/_files.js';
+import {robots, sendPage, serviceMoved, sitemap} from './api/_seo.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -31,16 +32,23 @@ app.use('/assets/img', express.static(path.join(root, 'assets/img'), {maxAge: '1
 app.use('/assets', express.static(path.join(root, 'assets'), {maxAge: 0}));
 app.use('/assets', (req, res) => res.status(404).type('txt').send('Not found'));
 
+app.get('/robots.txt', robots);
+app.get('/sitemap.xml', sitemap);
+
 // Only the pages listed here are served, so server files such as package.json stay private.
 const page = (res, name, status = 200) => res.status(status).set('Cache-Control', 'no-cache').sendFile(path.join(root, name + '.html'));
-app.get('/', (req, res) => page(res, 'index'));
+app.get('/', (req, res) => sendPage(req, res, 'index'));
 app.get(['/index', '/index.html'], (req, res) => res.redirect(301, '/'));
 for (const name of ['about', 'services', 'construction', 'projects', 'project', 'gallery', 'quote', 'contact', 'admin']) {
-  app.get('/' + name, (req, res) => { if (name === 'admin') res.set({'X-Robots-Tag': 'noindex', 'X-Frame-Options': 'DENY'}); page(res, name); });
+  app.get('/' + name, (req, res) => { if (name === 'admin') res.set({'X-Robots-Tag': 'noindex', 'X-Frame-Options': 'DENY'}); return name === 'admin' ? page(res, name) : sendPage(req, res, name); });
   app.get(`/${name}.html`, (req, res) => res.redirect(301, '/' + name + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '')));
 }
+app.get('/services/:slug', async (req, res) => {
+  const to = await serviceMoved(req);
+  return to ? res.redirect(302, to) : sendPage(req, res, 'service');
+});
 app.get(['/q/:token', '/quotation'], (req, res) => { res.set({'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer'}); page(res, 'quotation'); });
-app.use((req, res) => page(res, '404', 404));
+app.use((req, res) => sendPage(req, res, '404', 404));
 app.use((err, req, res, next) => { console.error(err.message); if (!res.headersSent) res.status(err.status || 500).type('txt').send('Something went wrong'); });
 
 const port = process.env.PORT || 3000;
